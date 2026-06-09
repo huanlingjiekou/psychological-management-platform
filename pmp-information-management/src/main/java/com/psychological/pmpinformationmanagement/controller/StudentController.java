@@ -1,0 +1,114 @@
+package com.psychological.pmpinformationmanagement.controller;
+
+import cn.hutool.core.bean.BeanUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.psychological.common.api.dto.StudentInfoDTO;
+import com.psychological.common.api.dto.UserRegisterDTO;
+import com.psychological.common.api.feign.UserRemoteService;
+import com.psychological.common.web.enums.RoleEnum;
+import com.psychological.common.web.util.UserContext;
+import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
+import com.psychological.pmpinformationmanagement.domain.req.KeyFocusRequest;
+import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
+import com.psychological.pmpinformationmanagement.domain.vo.StudentDetailVO;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterWeekOptionVO;
+import com.psychological.pmpinformationmanagement.service.IStudentService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * <p>
+ * 学生表 前端控制器
+ * </p>
+ *
+ * @author huanlingjiekou
+ * @since 2026-05-18
+ */
+@Tag(name = "学生管理")
+@RestController
+@RequestMapping("/student")
+@RequiredArgsConstructor
+public class StudentController {
+
+    private final IStudentService studentService;
+    private final UserRemoteService userRemoteService;
+
+    @Operation(summary = "注册学生")
+    @PostMapping("/register")
+    public List<Long> registerStudents(@RequestBody List<StudentRegisterRequest> requestList) {
+        List<UserRegisterDTO> userDTOList = requestList.stream()
+                .map(req -> {
+                    UserRegisterDTO dto = new UserRegisterDTO();
+                    dto.setAccount(req.getStudentNo());
+                    dto.setPassword(req.getPassword());
+                    dto.setRealName(req.getStudentName());
+                    dto.setGender(req.getGender());
+                    return dto;
+                })
+                .toList();
+
+        List<Long> userIds = userRemoteService.registerUsers(userDTOList, RoleEnum.STUDENT);
+
+        studentService.registerStudents(requestList);
+
+        return userIds;
+    }
+
+    @Operation(summary = "分页查询学生列表")
+    @GetMapping("/page")
+    public IPage<StudentVO> page(
+            @RequestParam(value = "page", defaultValue = "1") Integer page,
+            @RequestParam(value = "size", defaultValue = "10") Integer size,
+            @RequestParam(value = "studentNo", required = false) String studentNo,
+            @RequestParam(value = "studentName", required = false) String studentName,
+            @RequestParam(value = "classId", required = false) Long classId,
+            @RequestParam(value = "isKeyFocus", required = false) Boolean isKeyFocus) {
+        return studentService.pageStudents(page, size, studentNo, studentName, classId, isKeyFocus);
+    }
+
+    @Operation(summary = "获取当前学生信息（前端VO）")
+    @GetMapping("/info")
+    public StudentVO getCurrentStudentInfo() {
+        Long userId = UserContext.getUserId();
+        return studentService.getStudentInfo(userId);
+    }
+
+    @Operation(summary = "获取当前学生信息（Feign调用DTO）")
+    @GetMapping("/info/dto")
+    public StudentInfoDTO getCurrentStudentInfoDTO() {
+        Long userId = UserContext.getUserId();
+        return studentService.getStudentInfoByUserId(userId);
+    }
+
+    @Operation(summary = "通过studentNo获取当前学生信息（Feign调用DTO）")
+    @GetMapping("/info/dto/{studentNo}")
+    public StudentInfoDTO getStudentInfoDTO(@PathVariable("studentNo") String studentNo) {
+        return studentService.getStudentInfoDTO(studentNo);
+    }
+
+    @Operation(summary = "获取学生详情")
+    @GetMapping("/info/detail/{studentNo}")
+    public StudentDetailVO getStudentDetail(@PathVariable(value = "studentNo") String studentNo) {
+        StudentDetailDTO currentStudentDetail = studentService.getCurrentStudentDetail(studentNo);
+        return BeanUtil.toBean(currentStudentDetail, StudentDetailVO.class);
+    }
+
+    @Operation(summary = "获取学期和周数选项")
+    @GetMapping("/info/semester-week/{studentNo}")
+    public SemesterWeekOptionVO getSemesterWeekOptions(@PathVariable(value = "studentNo") String studentNo) {
+        return studentService.getSemesterWeekOptions(studentNo);
+    }
+
+    @Operation(summary = "设置/取消重点关注对象")
+    @PostMapping("/key-focus")
+    public void setKeyFocus(@RequestBody KeyFocusRequest request) {
+        studentService.setKeyFocus(request.getStudentNo(), request.getIsKeyFocus());
+    }
+}

@@ -1,0 +1,82 @@
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+*.bak
+*~
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+
+# =============================================
+# 敏感配置和部署脚本（不纳入版本控制）
+# =============================================
+
+# 部署脚本目录
+script/
+
+# 环境变量配置（包含敏感信息）
+.env
+.env.*
+*.env
+*.env.*
+
+# Kubernetes 配置（可能包含敏感信息）
+k8s/
+
+# Nacos 配置文件（包含敏感信息）
+nacos/
+
+# SQL 脚本（包含测试数据）
+*.sql
+sql/
+sqlscript*
+
+# Docker 相关（包含敏感信息）
+docker-compose*.yml
+docker-compose*.yaml
+Dockerfile
+*.dockerfile
+
+# 敏感文件特定目录
+pmp-auth/src/main/resources/
+pmp-gateway/src/main/resources/
+pmp-information-management/src/main/resources/
+pmp-key-object-tracking/src/main/resources/
+pmp-questionnaire/src/main/resources/

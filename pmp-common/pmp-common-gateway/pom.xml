@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.psychological</groupId>
+        <artifactId>pmp-common</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>pmp-common-gateway</artifactId>
+    <packaging>jar</packaging>
+    <name>pmp-common-gateway</name>
+    <description>Gateway层公共模块</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.psychological</groupId>
+            <artifactId>pmp-common-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

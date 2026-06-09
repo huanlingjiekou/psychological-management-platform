@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.psychological</groupId>
+        <artifactId>psychological-management-platform</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>pmp-common</artifactId>
+    <packaging>pom</packaging>
+    <name>pmp-common</name>
+    <description>公共模块父工程</description>
+
+    <modules>
+        <module>pmp-common-core</module>
+        <module>pmp-common-web</module>
+        <module>pmp-common-gateway</module>
+        <module>pmp-common-persistence</module>
+        <module>pmp-common-satoken-gateway</module>
+        <module>pmp-common-satoken-web</module>
+        <module>pmp-excel-parsing</module>
+        <module>pmp-actuator-prometheus</module>
+    </modules>
+
+</project>
