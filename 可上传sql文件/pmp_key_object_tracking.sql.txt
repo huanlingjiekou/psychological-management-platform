@@ -1,0 +1,87 @@
+-- MySQL dump 10.13  Distrib 9.4.0, for Linux (x86_64)
+--
+-- Host: localhost    Database: pmp_key_object_tracking
+-- ------------------------------------------------------
+-- Server version	9.4.0
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Table structure for table `additional_info_of_key_focus`
+--
+
+DROP TABLE IF EXISTS `additional_info_of_key_focus`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `additional_info_of_key_focus` (
+  `id` bigint NOT NULL COMMENT '主键ID (雪花算法)',
+  `student_id` bigint DEFAULT NULL COMMENT '来源student表 ID (逻辑外键)',
+  `student_no` varchar(50) DEFAULT NULL COMMENT '学号 (冗余于student)',
+  `description` text COMMENT '描述',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='重点关注对象附加信息表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `additional_info_of_key_focus`
+-- 【数据已清洗】学号、描述内容替换为占位符
+--
+
+LOCK TABLES `additional_info_of_key_focus` WRITE;
+/*!40000 ALTER TABLE `additional_info_of_key_focus` DISABLE KEYS */;
+INSERT INTO `additional_info_of_key_focus` VALUES (<ID>,'<学生ID>','<学号>','<描述信息>','<创建时间>');
+/*!40000 ALTER TABLE `additional_info_of_key_focus` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `report_form`
+--
+
+DROP TABLE IF EXISTS `report_form`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `report_form` (
+  `id` bigint NOT NULL COMMENT '主键ID (雪花算法)',
+  `student_id` bigint DEFAULT NULL COMMENT '来源student表 ID (逻辑外键)',
+  `student_no` varchar(50) DEFAULT NULL COMMENT '学号 (冗余于student)',
+  `daily_description` text COMMENT '当日描述',
+  `evaluation_status` tinyint DEFAULT NULL COMMENT '状态评价 (0:优, 1:良, 2:劣)',
+  `report_status` tinyint DEFAULT NULL COMMENT '状态 (0:缺填, 1:正常, 2:补填)',
+  `report_date` date DEFAULT NULL COMMENT '上报日期',
+  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='报告表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `report_form`
+-- 【数据已清洗】学号、描述内容替换为占位符
+--
+
+LOCK TABLES `report_form` WRITE;
+/*!40000 ALTER TABLE `report_form` DISABLE KEYS */;
+INSERT INTO `report_form` VALUES (<ID>,'<学生ID>','<学号>','<当日描述>','<评价状态>','<上报状态>','<上报日期>','<创建时间>');
+/*!40000 ALTER TABLE `report_form` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-06-09  2:47:53
+-- 【已清洗】删除所有学号、描述等敏感信息

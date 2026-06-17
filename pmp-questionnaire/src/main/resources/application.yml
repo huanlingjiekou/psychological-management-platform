@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: pmp-questionnaire
+  config:
+    import:
+      - nacos:log-shared.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - nacos:${spring.application.name}.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - nacos:datasource-shared.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    nacos:
+      server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+      username: ${NACOS_USERNAME:nacos}
+      password: ${NACOS_PASSWORD:nacos}
+      discovery:
+        namespace: ${NACOS_NAMESPACE:dev}
+        group: DEFAULT_GROUP
+      config:
+        namespace: ${NACOS_NAMESPACE:dev}
+        group: DEFAULT_GROUP
+
+# 指定 Logback 配置文件位置（支持 SkyWalking TraceID 链路追踪）
+logging:
+  config: classpath:logback-spring.xml
+
+
+

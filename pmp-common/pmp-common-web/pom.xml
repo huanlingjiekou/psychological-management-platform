@@ -54,6 +54,12 @@
             <artifactId>pmp-actuator-prometheus</artifactId>
             <version>1.0.0</version>
         </dependency>
+
+        <!-- SkyWalking APM 工具包（Logback 集成） -->
+        <dependency>
+            <groupId>org.apache.skywalking</groupId>
+            <artifactId>apm-toolkit-logback-1.x</artifactId>
+        </dependency>
     </dependencies>
 
 </project>

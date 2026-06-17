@@ -74,9 +74,4 @@ docker-compose*.yaml
 Dockerfile
 *.dockerfile
 
-# 敏感文件特定目录
-pmp-auth/src/main/resources/
-pmp-gateway/src/main/resources/
-pmp-information-management/src/main/resources/
-pmp-key-object-tracking/src/main/resources/
-pmp-questionnaire/src/main/resources/
+# 敏感文件特定目录（仅忽略敏感配置）

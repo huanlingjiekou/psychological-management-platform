@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.psychological.pmpquestionnaire.mapper.QuePlanMapper">
+
+    <select id="selectPageWithTemplate" resultType="com.psychological.pmpquestionnaire.domain.dto.QuePlanWithTemplateDTO">
+        SELECT
+            qp.id,
+            qp.que_templete_id AS queTempleteId,
+            qt.questionnaire_number AS questionnaireNumber,
+            qt.que_template_name AS queTemplateName,
+            qp.plan_name AS planName,
+            qp.project_description AS projectDescription,
+            qp.start_time AS startTime,
+            qp.end_time AS endTime,
+            qp.que_status AS queStatus,
+            qp.create_time AS createTime
+        FROM que_plan qp
+        LEFT JOIN que_templete qt ON qp.que_templete_id = qt.id
+        <where>
+            <if test="planName != null and planName != ''">
+                AND qp.plan_name LIKE CONCAT('%', #{planName}, '%')
+            </if>
+            <if test="queStatus != null">
+                AND qp.que_status = #{queStatus}
+            </if>
+        </where>
+        ORDER BY qp.create_time DESC
+    </select>
+
+    <select id="selectById" resultType="com.psychological.pmpquestionnaire.domain.dto.QuePlanWithTemplateDTO">
+        SELECT
+            qp.id,
+            qp.que_templete_id AS queTempleteId,
+            qt.questionnaire_number AS questionnaireNumber,
+            qt.que_template_name AS queTemplateName,
+            qp.plan_name AS planName,
+            qp.project_description AS projectDescription,
+            qp.start_time AS startTime,
+            qp.end_time AS endTime,
+            qp.que_status AS queStatus,
+            qp.create_time AS createTime
+        FROM que_plan qp
+        LEFT JOIN que_templete qt ON qp.que_templete_id = qt.id
+        WHERE qp.id = #{id}
+    </select>
+
+</mapper>
