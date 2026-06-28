@@ -9,6 +9,7 @@ import com.psychological.common.core.exception.ForbiddenException;
 import com.psychological.common.core.exception.UnauthorizedException;
 import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.common.web.util.UserContext;
+import com.psychological.pmpauth.domain.dto.UpdatePasswordRequest;
 import com.psychological.pmpauth.domain.dto.UserDTO;
 import com.psychological.pmpauth.domain.po.User;
 import com.psychological.pmpauth.mapper.UserMapper;
@@ -156,6 +157,23 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             user.setGender(dto.getGender());
             updateById(user);
         }
+    }
+
+    @Override
+    public void updatePassword(UpdatePasswordRequest request) {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new UnauthorizedException("请先登录");
+        }
+
+        User user = getById(userId);
+        if (user == null) {
+            throw new BadRequestException("用户不存在");
+        }
+
+        // 直接用新密码加密覆盖旧密码
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        updateById(user);
     }
 
     @Override

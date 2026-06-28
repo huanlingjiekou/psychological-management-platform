@@ -3,12 +3,14 @@ package com.psychological.pmpauth.controller;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.dto.UserUpdateDTO;
 import com.psychological.common.web.enums.RoleEnum;
+import com.psychological.pmpauth.domain.dto.UpdatePasswordRequest;
 import com.psychological.pmpauth.domain.dto.UserDTO;
 import com.psychological.pmpauth.service.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -50,5 +52,11 @@ public class UserController {
     @GetMapping("/info")
     public UserDTO getCurrentUserInfo() {
         return userService.getCurrentUserInfo();
+    }
+
+    @Operation(summary = "修改当前用户密码")
+    @PutMapping("/password")
+    public void updatePassword(@RequestBody @Valid UpdatePasswordRequest request) {
+        userService.updatePassword(request);
     }
 }
