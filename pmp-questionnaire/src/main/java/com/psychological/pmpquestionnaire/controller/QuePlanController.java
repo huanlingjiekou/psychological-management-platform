@@ -37,13 +37,13 @@ public class QuePlanController {
 
     @Operation(summary = "更新问卷计划")
     @PutMapping("/{id}")
-    public void update(@PathVariable Long id, @RequestBody QuePlanCreateRequest request) {
+    public void update(@PathVariable("id") Long id, @RequestBody QuePlanCreateRequest request) {
         quePlanService.updatePlan(id, request);
     }
 
     @Operation(summary = "删除问卷计划")
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         quePlanService.removeById(id);
     }
 }

@@ -16,7 +16,7 @@ import lombok.experimental.Accessors;
  * </p>
  *
  * @author huanlingjiekou
- * @since 2026-05-19
+ * @since 2026-06-22
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -31,17 +31,26 @@ public class AdditionalInfoOfKeyFocus implements Serializable {
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
-    @Schema(description = "来源student表 ID (逻辑外键)")
+    @Schema(description = "来源Student表ID")
     private Long studentId;
-
-    @Schema(description = "学号 (冗余于student)")
-    private String studentNo;
 
     @Schema(description = "描述")
     private String description;
 
+    @Schema(description = "基本情况")
+    private String basicInformation;
+
+    @Schema(description = "咨询意愿")
+    private String consultationIntention;
+
+    @Schema(description = "加入周报时间")
+    private LocalDateTime addWeeklyReportingTime;
+
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
+
+    @Schema(description = "更新时间")
+    private LocalDateTime updateTime;
 
 
 }

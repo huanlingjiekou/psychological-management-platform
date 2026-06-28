@@ -1,4 +1,4 @@
-package com.psychological.pmpinformationmanagement.domain.req;
+package com.psychological.common.api.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

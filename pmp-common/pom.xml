@@ -24,6 +24,7 @@
         <module>pmp-common-satoken-web</module>
         <module>pmp-excel-parsing</module>
         <module>pmp-actuator-prometheus</module>
+        <module>pmp-common-rabbitmq</module>
     </modules>
 
 </project>

@@ -40,8 +40,8 @@ public class AnsRecordController {
     @Operation(summary = "获取学生问卷列表")
     @GetMapping("/student/list")
     public List<StudentQuestionnaireRecordVO> getStudentQuestionnaireList(
-            @RequestParam String studentNo,
-            @RequestParam String semester) {
+            @RequestParam("studentNo") String studentNo,
+            @RequestParam("semester") String semester) {
         String[] parts = semester.split("-");
         int year = Integer.parseInt(parts[0]);
         int month = Integer.parseInt(parts[1]);

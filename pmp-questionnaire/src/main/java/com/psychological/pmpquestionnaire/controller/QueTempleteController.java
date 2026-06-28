@@ -39,7 +39,7 @@ public class QueTempleteController {
 
     @Operation(summary = "根据问卷编号查询问卷模板")
     @GetMapping("/{questionnaireNumber}")
-    public QueTempleteVO getByQuestionnaireNumber(@PathVariable String questionnaireNumber) {
+    public QueTempleteVO getByQuestionnaireNumber(@PathVariable("questionnaireNumber") String questionnaireNumber) {
         return queTempleteService.selectByQuestionnaireNumber(questionnaireNumber);
     }
 
@@ -51,13 +51,13 @@ public class QueTempleteController {
 
     @Operation(summary = "更新问卷模板")
     @PutMapping("/{questionnaireNumber}")
-    public void update(@PathVariable String questionnaireNumber, @RequestBody QueTempleteCreateRequest request) {
+    public void update(@PathVariable("questionnaireNumber") String questionnaireNumber, @RequestBody QueTempleteCreateRequest request) {
         queTempleteService.update(questionnaireNumber, request);
     }
 
     @Operation(summary = "删除问卷模板")
     @DeleteMapping("/{questionnaireNumber}")
-    public void delete(@PathVariable String questionnaireNumber) {
+    public void delete(@PathVariable("questionnaireNumber") String questionnaireNumber) {
         queTempleteService.deleteByQuestionnaireNumber(questionnaireNumber);
     }
 }

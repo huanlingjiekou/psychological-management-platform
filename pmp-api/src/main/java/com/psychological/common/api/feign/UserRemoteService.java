@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@FeignClient(name = "pmp-auth", path = "/user")
+@FeignClient(name = "pmp-auth", contextId = "userRemoteService", path = "/user")
 public interface UserRemoteService {
 
     @PostMapping("/register")

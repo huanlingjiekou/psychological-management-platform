@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.psychological</groupId>
+        <artifactId>pmp-common</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>pmp-common-rabbitmq</artifactId>
+    <packaging>jar</packaging>
+    <name>pmp-common-rabbitmq</name>
+    <description>RabbitMQ 消息队列公共模块</description>
+
+    <dependencies>
+        <!-- Spring Boot RabbitMQ Starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+
+        <!-- pmp-common-core -->
+        <dependency>
+            <groupId>com.psychological</groupId>
+            <artifactId>pmp-common-core</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

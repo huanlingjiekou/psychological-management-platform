@@ -1,5 +1,6 @@
 package com.psychological.pmpinformationmanagement.domain.po;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.annotation.IdType;
 import java.time.LocalDate;
@@ -47,14 +48,28 @@ public class Student implements Serializable {
     @Schema(description = "所属班级ID (冗余于class.id)")
     private Long classId;
 
-    @Schema(description = "入学时间")
-    private LocalDate enrollmentTime;
+    @Schema(description = "学期ID (关联semester表)")
+    private Long semesterId;
 
     @Schema(description = "是否为重点关注对象 (0:否, 1:是)")
     private Boolean isKeyFocus;
 
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
+
+
+    /**
+     * 是否有重点关注记录 (0:否, 1:是)
+     * 冗余字段，用于减少关联查询，优化列表性能
+     */
+    @Schema(description = "是否有历史重点关注记录")
+    private Integer isHistoryKeyFocus;
+
+    /**
+     * 家长联系方式
+     */
+    @Schema(description = "家长联系方式")
+    private String parentContact;
 
 
 }

@@ -1,5 +1,6 @@
 package com.psychological.pmpinformationmanagement.domain.vo;
 
+import com.psychological.common.web.annotation.LongToString;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -22,6 +23,7 @@ public class ClassVO {
     private String classNumber;
 
     @Schema(description = "关联辅导员ID")
+    @LongToString
     private Long instructorId;
 
     @Schema(description = "辅导员姓名")

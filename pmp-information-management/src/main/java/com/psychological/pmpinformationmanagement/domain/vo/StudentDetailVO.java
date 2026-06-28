@@ -1,5 +1,6 @@
 package com.psychological.pmpinformationmanagement.domain.vo;
 
+import com.psychological.common.api.dto.AdditionalInfoOfKeyFocusDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -42,6 +43,9 @@ public class StudentDetailVO {
 
     @Schema(description = "重点关注原因")
     private String focusReason;
+
+    @Schema(description = "重点关注对象附加信息")
+    private AdditionalInfoOfKeyFocusDTO keyFocusInfo;
 
     @Schema(description = "创建时间")
     private LocalDateTime createTime;

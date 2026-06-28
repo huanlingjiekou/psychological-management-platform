@@ -2,16 +2,20 @@ package com.psychological.pmpinformationmanagement.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.psychological.common.api.dto.AdditionalInfoOfKeyFocusDTO;
+import com.psychological.common.api.dto.KeyFocusRequest;
 import com.psychological.common.api.dto.StudentInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
+import com.psychological.common.api.feign.KeyFocusRemoteService;
 import com.psychological.common.api.feign.UserRemoteService;
 import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
-import com.psychological.pmpinformationmanagement.domain.req.KeyFocusRequest;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentDetailVO;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterWeekOptionVO;
 import com.psychological.pmpinformationmanagement.service.IStudentService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -39,6 +43,7 @@ public class StudentController {
 
     private final IStudentService studentService;
     private final UserRemoteService userRemoteService;
+    private final KeyFocusRemoteService keyFocusRemoteService;
 
     @Operation(summary = "注册学生")
     @PostMapping("/register")
@@ -97,7 +102,18 @@ public class StudentController {
     @GetMapping("/info/detail/{studentNo}")
     public StudentDetailVO getStudentDetail(@PathVariable(value = "studentNo") String studentNo) {
         StudentDetailDTO currentStudentDetail = studentService.getCurrentStudentDetail(studentNo);
-        return BeanUtil.toBean(currentStudentDetail, StudentDetailVO.class);
+        StudentDetailVO studentDetailVO = BeanUtil.toBean(currentStudentDetail, StudentDetailVO.class);
+
+        // 如果是重点关注对象，获取附加信息
+        if (Boolean.TRUE.equals(currentStudentDetail.getIsKeyFocus())) {
+            StudentInfoDTO studentInfoDTO = studentService.getStudentInfoDTO(studentNo);
+            if (studentInfoDTO != null && studentInfoDTO.getId() != null) {
+                AdditionalInfoOfKeyFocusDTO keyFocusInfo = keyFocusRemoteService.getByStudentId(studentInfoDTO.getId());
+                studentDetailVO.setKeyFocusInfo(keyFocusInfo);
+            }
+        }
+
+        return studentDetailVO;
     }
 
     @Operation(summary = "获取学期和周数选项")
@@ -106,9 +122,15 @@ public class StudentController {
         return studentService.getSemesterWeekOptions(studentNo);
     }
 
-    @Operation(summary = "设置/取消重点关注对象")
-    @PostMapping("/key-focus")
-    public void setKeyFocus(@RequestBody KeyFocusRequest request) {
-        studentService.setKeyFocus(request.getStudentNo(), request.getIsKeyFocus());
+    @Operation(summary = "获取学生入学学期及未来4年的学期列表")
+    @GetMapping("/info/future-semesters/{studentNo}")
+    public SemesterListVO getFutureSemesters(@PathVariable(value = "studentNo") String studentNo) {
+        return studentService.getFutureSemestersByStudentNo(studentNo);
+    }
+
+    @Operation(summary = "设置重点关注对象并标记历史记录")
+    @PostMapping("/key-focus/history")
+    public void updateKeyFocusWithHistory(@RequestBody KeyFocusRequest request) {
+        studentService.updateKeyFocusWithHistory(request.getStudentNo(), request.getIsKeyFocus());
     }
 }

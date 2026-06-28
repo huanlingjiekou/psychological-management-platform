@@ -52,13 +52,13 @@ public class ClassController {
 
     @Operation(summary = "编辑班级")
     @PutMapping("/{id}")
-    public ClassVO update(@PathVariable Long id, @RequestBody ClassRegisterRequest request) {
+    public ClassVO update(@PathVariable("id") Long id, @RequestBody ClassRegisterRequest request) {
         return classService.updateClass(id, request);
     }
 
     @Operation(summary = "删除班级")
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable String id) {
+    public void delete(@PathVariable("id") String id) {
         classService.removeById(id);
     }
 

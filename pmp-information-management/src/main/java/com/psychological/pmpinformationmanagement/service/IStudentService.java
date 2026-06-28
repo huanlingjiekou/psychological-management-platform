@@ -6,6 +6,8 @@ import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
 import com.psychological.pmpinformationmanagement.domain.po.Student;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterWeekOptionVO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
 import com.psychological.common.api.dto.StudentInfoDTO;
@@ -36,7 +38,26 @@ public interface IStudentService extends IService<Student> {
 
     StudentInfoDTO getStudentInfoDTO(String studentNo);
 
+    /**
+     * 设置/取消重点关注对象（同时更新历史记录标记）
+     * @param studentNo 学号
+     * @param isKeyFocus 是否为重点关注对象
+     */
     void setKeyFocus(String studentNo, Boolean isKeyFocus);
 
+    /**
+     * 设置重点关注对象并标记历史记录
+     * @param studentNo 学号
+     * @param isKeyFocus 是否为重点关注对象
+     */
+    void updateKeyFocusWithHistory(String studentNo, Boolean isKeyFocus);
+
     StudentVO convertToVO(Student po);
+
+    /**
+     * 根据学号获取学生入学学期及其未来4年的学期列表
+     * @param studentNo 学号
+     * @return 学期列表包装VO
+     */
+    SemesterListVO getFutureSemestersByStudentNo(String studentNo);
 }

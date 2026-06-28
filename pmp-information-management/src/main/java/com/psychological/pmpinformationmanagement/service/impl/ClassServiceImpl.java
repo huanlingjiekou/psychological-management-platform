@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.psychological.common.api.dto.InstructorInfoDTO;
-import com.psychological.common.api.dto.UserInfoDTO;
-import com.psychological.common.api.feign.UserRemoteService;
+
 import com.psychological.common.core.exception.BadRequestException;
 import com.psychological.common.persistence.UniqueNumberGenerator;
 import com.psychological.common.web.annotation.RequireRole;
@@ -13,11 +12,13 @@ import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.po.Class;
 import com.psychological.pmpinformationmanagement.domain.po.Instructor;
+import com.psychological.pmpinformationmanagement.domain.po.Semester;
 import com.psychological.pmpinformationmanagement.domain.po.Student;
 import com.psychological.pmpinformationmanagement.domain.req.ClassRegisterRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.ClassVO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
 import com.psychological.pmpinformationmanagement.mapper.ClassMapper;
+import com.psychological.pmpinformationmanagement.mapper.SemesterMapper;
 import com.psychological.pmpinformationmanagement.mapper.StudentMapper;
 import com.psychological.pmpinformationmanagement.service.IClassService;
 import com.psychological.pmpinformationmanagement.service.IInstructorService;
@@ -45,6 +46,7 @@ public class ClassServiceImpl extends ServiceImpl<ClassMapper, Class> implements
     private final UniqueNumberGenerator uniqueNumberGenerator;
     private final IInstructorService instructorService;
     private final StudentMapper studentMapper;
+    private final SemesterMapper semesterMapper;
 
 
     /**
@@ -219,9 +221,16 @@ public class ClassServiceImpl extends ServiceImpl<ClassMapper, Class> implements
         vo.setGender(po.getGender());
         vo.setPhoneNumber(po.getPhoneNumber());
         vo.setClassId(po.getClassId() != null ? String.valueOf(po.getClassId()) : null);
-        vo.setEnrollmentTime(po.getEnrollmentTime());
         vo.setIsKeyFocus(po.getIsKeyFocus());
         vo.setCreateTime(po.getCreateTime());
+
+        // 通过 semesterId 查询学期信息获取入学时间
+        if (po.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(po.getSemesterId());
+            if (semester != null) {
+                vo.setEnrollmentTime(semester.getStartTime());
+            }
+        }
 
         // 填充班级名称
         if (po.getClassId() != null) {

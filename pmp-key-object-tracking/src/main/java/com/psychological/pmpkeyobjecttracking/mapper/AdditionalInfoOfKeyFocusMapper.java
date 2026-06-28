@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
  * </p>
  *
  * @author huanlingjiekou
- * @since 2026-05-19
+ * @since 2026-06-22
  */
 @Mapper
 public interface AdditionalInfoOfKeyFocusMapper extends BaseMapper<AdditionalInfoOfKeyFocus> {

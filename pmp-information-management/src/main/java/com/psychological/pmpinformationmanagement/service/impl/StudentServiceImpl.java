@@ -14,13 +14,16 @@ import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
 import com.psychological.pmpinformationmanagement.domain.po.Class;
 import com.psychological.pmpinformationmanagement.domain.po.Instructor;
+import com.psychological.pmpinformationmanagement.domain.po.Semester;
 import com.psychological.pmpinformationmanagement.domain.po.Student;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
 import com.psychological.common.api.dto.StudentInfoDTO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterWeekOptionVO;
 import com.psychological.pmpinformationmanagement.mapper.ClassMapper;
 import com.psychological.pmpinformationmanagement.mapper.InstructorMapper;
+import com.psychological.pmpinformationmanagement.mapper.SemesterMapper;
 import com.psychological.pmpinformationmanagement.mapper.StudentMapper;
 import com.psychological.pmpinformationmanagement.service.IStudentService;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.temporal.ChronoUnit;
@@ -50,6 +54,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     private final UserRemoteService userRemoteService;
     private final ClassMapper classMapper;
     private final InstructorMapper instructorMapper;
+    private final SemesterMapper semesterMapper;
 
     @Override
     @Transactional
@@ -70,6 +75,19 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
             }
         }
 
+        Map<LocalDate, Long> enrollmentTimeToSemesterIdMap = new HashMap<>();
+        List<LocalDate> enrollmentDates = requestList.stream()
+                .map(StudentRegisterRequest::getEnrollmentTime)
+                .filter(dt -> dt != null)
+                .toList();
+        
+        if (!enrollmentDates.isEmpty()) {
+            List<Semester> semesters = semesterMapper.selectList(null);
+            for (Semester semester : semesters) {
+                enrollmentTimeToSemesterIdMap.put(semester.getStartTime(), semester.getId());
+            }
+        }
+
         List<Student> students = requestList.stream().map(req -> {
             Student student = new Student();
             student.setStudentNo(req.getStudentNo());
@@ -77,7 +95,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
             student.setGender(req.getGender() == com.psychological.common.web.enums.GenderEnum.MALE ? 1 : 0);
             student.setPhoneNumber(req.getPhoneNumber());
             student.setClassId(classNumberToIdMap.get(req.getClassNumber()));
-            student.setEnrollmentTime(req.getEnrollmentTime());
+            student.setSemesterId(enrollmentTimeToSemesterIdMap.get(req.getEnrollmentTime()));
             student.setIsKeyFocus(false);
             return student;
         }).toList();
@@ -181,9 +199,15 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         dto.setGender(student.getGender());
         dto.setPhoneNumber(student.getPhoneNumber());
         dto.setClassId(student.getClassId());
-        dto.setEnrollmentTime(student.getEnrollmentTime());
         dto.setIsKeyFocus(student.getIsKeyFocus());
         dto.setCreateTime(student.getCreateTime());
+
+        if (student.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(student.getSemesterId());
+            if (semester != null) {
+                dto.setEnrollmentTime(semester.getStartTime());
+            }
+        }
 
         if (student.getClassId() != null) {
             com.psychological.pmpinformationmanagement.domain.po.Class clazz = classMapper.selectById(student.getClassId());
@@ -211,9 +235,15 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         vo.setGender(student.getGender());
         vo.setPhoneNumber(student.getPhoneNumber());
         vo.setClassId(student.getClassId() != null ? String.valueOf(student.getClassId()) : null);
-        vo.setEnrollmentTime(student.getEnrollmentTime());
         vo.setIsKeyFocus(student.getIsKeyFocus());
         vo.setCreateTime(student.getCreateTime());
+
+        if (student.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(student.getSemesterId());
+            if (semester != null) {
+                vo.setEnrollmentTime(semester.getStartTime());
+            }
+        }
 
         if (student.getClassId() != null) {
             com.psychological.pmpinformationmanagement.domain.po.Class clazz = classMapper.selectById(student.getClassId());
@@ -237,9 +267,15 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         dto.setStudentName(one.getStudentName());
         dto.setGender(one.getGender());
         dto.setPhoneNumber(one.getPhoneNumber());
-        dto.setEnrollmentTime(one.getEnrollmentTime());
         dto.setIsKeyFocus(one.getIsKeyFocus());
         dto.setCreateTime(one.getCreateTime());
+
+        if (one.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(one.getSemesterId());
+            if (semester != null) {
+                dto.setEnrollmentTime(semester.getStartTime());
+            }
+        }
 
         if (one.getClassId() != null) {
             Class aClass = classMapper.selectById(one.getClassId());
@@ -255,7 +291,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     public SemesterWeekOptionVO getSemesterWeekOptions(String studentNo) {
         Student student = lambdaQuery()
                 .eq(Student::getStudentNo, studentNo)
-                .select(Student::getEnrollmentTime)
+                .select(Student::getSemesterId)
                 .one();
 
         SemesterWeekOptionVO vo = new SemesterWeekOptionVO();
@@ -263,8 +299,15 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         List<String> weeks = new ArrayList<>();
         List<LocalDate[]> semesterRanges = new ArrayList<>();
 
-        if (student != null && student.getEnrollmentTime() != null) {
-            LocalDate enrollmentDate = student.getEnrollmentTime();
+        LocalDate enrollmentDate = null;
+        if (student != null && student.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(student.getSemesterId());
+            if (semester != null) {
+                enrollmentDate = semester.getStartTime();
+            }
+        }
+
+        if (enrollmentDate != null) {
             int enrollYear = enrollmentDate.getYear();
             Month enrollMonth = enrollmentDate.getMonth();
 
@@ -345,6 +388,18 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     }
 
     @Override
+    public void updateKeyFocusWithHistory(String studentNo, Boolean isKeyFocus) {
+        Student student = lambdaQuery().eq(Student::getStudentNo, studentNo).one();
+        if (student != null) {
+            // 更新当前重点关注状态
+            student.setIsKeyFocus(isKeyFocus);
+            // 无条件设置历史重点关注记录为true
+            student.setIsHistoryKeyFocus(1);
+            updateById(student);
+        }
+    }
+
+    @Override
     public StudentVO convertToVO(Student po) {
         StudentVO vo = new StudentVO();
         vo.setStudentNo(po.getStudentNo());
@@ -352,9 +407,16 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         vo.setGender(po.getGender());
         vo.setPhoneNumber(po.getPhoneNumber());
         vo.setClassId(po.getClassId() != null ? String.valueOf(po.getClassId()) : null);
-        vo.setEnrollmentTime(po.getEnrollmentTime());
         vo.setIsKeyFocus(po.getIsKeyFocus());
         vo.setCreateTime(po.getCreateTime());
+
+        // 通过 semesterId 查询学期信息获取入学时间
+        if (po.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(po.getSemesterId());
+            if (semester != null) {
+                vo.setEnrollmentTime(semester.getStartTime());
+            }
+        }
 
         // 填充班级名称
         if (po.getClassId() != null) {
@@ -365,5 +427,59 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         }
 
         return vo;
+    }
+
+    @Override
+    public com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO getFutureSemestersByStudentNo(String studentNo) {
+        // 根据学号查询学生信息
+        Student student = lambdaQuery()
+                .eq(Student::getStudentNo, studentNo)
+                .select(Student::getSemesterId)
+                .one();
+
+        if (student == null || student.getSemesterId() == null) {
+            return new com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO(List.of(), null);
+        }
+
+        // 获取入学学期信息
+        Semester enrollmentSemester = semesterMapper.selectById(student.getSemesterId());
+        if (enrollmentSemester == null) {
+            return new com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO(List.of(), null);
+        }
+
+        // 获取入学学期的开始时间
+        LocalDate enrollmentStartTime = enrollmentSemester.getStartTime();
+
+        // 使用分页查询获取前8个学期（大学4年制 = 8个学期）
+        Page<Semester> page = new Page<>(1, 8);
+        IPage<Semester> semesterPage = semesterMapper.selectPage(page, new LambdaQueryWrapper<Semester>()
+                .ge(Semester::getStartTime, enrollmentStartTime)
+                .orderByAsc(Semester::getStartTime));
+
+        List<Semester> semesterList = semesterPage.getRecords();
+        if (semesterList.isEmpty()) {
+            return new com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO(List.of(), null);
+        }
+
+        // 计算默认学期ID：当前时间所在学期或最晚的学期
+        LocalDate now = LocalDate.now();
+        Long defaultSemesterId = semesterList.stream()
+                .filter(s -> !now.isBefore(s.getStartTime()) && !now.isAfter(s.getEndTime()))
+                .findFirst()
+                .map(Semester::getId)
+                .orElse(semesterList.get(semesterList.size() - 1).getId());
+
+        // 转换为VO列表
+        List<com.psychological.pmpinformationmanagement.domain.vo.SemesterVO> semesterVOList = semesterList.stream()
+                .map(semester -> {
+                    com.psychological.pmpinformationmanagement.domain.vo.SemesterVO vo = new com.psychological.pmpinformationmanagement.domain.vo.SemesterVO();
+                    vo.setId(semester.getId());
+                    vo.setSemesterName(semester.getSemesterName());
+                    vo.setTotalWeeks(semester.getTotalWeeks());
+                    return vo;
+                })
+                .toList();
+
+        return new com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO(semesterVOList, defaultSemesterId);
     }
 }
