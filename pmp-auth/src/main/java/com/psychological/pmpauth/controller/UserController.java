@@ -1,9 +1,9 @@
 package com.psychological.pmpauth.controller;
 
+import com.psychological.common.api.dto.UserInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.dto.UserUpdateDTO;
 import com.psychological.common.web.enums.RoleEnum;
-import com.psychological.pmpauth.domain.dto.UserDTO;
 import com.psychological.pmpauth.service.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -48,7 +48,19 @@ public class UserController {
 
     @Operation(summary = "获取当前用户信息（不含密码）")
     @GetMapping("/info")
-    public UserDTO getCurrentUserInfo() {
-        return userService.getCurrentUserInfo();
+    public UserInfoDTO getCurrentUserInfo() {
+        return userService.getCurrentUserInfoDTO();
+    }
+
+    @Operation(summary = "根据用户ID列表批量获取用户信息")
+    @PostMapping("/info/batch")
+    public List<UserInfoDTO> getUsersByIds(@RequestBody List<Long> ids) {
+        return userService.getUserInfoDTOsByIds(ids);
+    }
+
+    @Operation(summary = "根据账号获取用户信息")
+    @GetMapping("/info/account/{account}")
+    public UserInfoDTO getUserByAccount(@PathVariable("account") String account) {
+        return userService.getUserInfoDTOByAccount(account);
     }
 }

@@ -1,5 +1,6 @@
 package com.psychological.pmpauth.service;
 
+import com.psychological.common.api.dto.UserInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.dto.UserUpdateDTO;
 import com.psychological.common.web.enums.RoleEnum;
@@ -15,13 +16,21 @@ public interface IUserService extends IService<User> {
 
     UserDTO getCurrentUserInfo();
 
+    UserInfoDTO getCurrentUserInfoDTO();
+
     User getByAccount(String account);
 
     UserDTO convertToDTO(User user);
+
+    UserInfoDTO convertToUserInfoDTO(User user);
 
     List<Long> registerUsers(List<UserRegisterDTO> dtoList, RoleEnum role);
 
     void updateUsers(List<UserUpdateDTO> dtoList, RoleEnum role);
 
     void deleteUsers(List<Long> ids, RoleEnum role);
+
+    List<UserInfoDTO> getUserInfoDTOsByIds(List<Long> ids);
+
+    UserInfoDTO getUserInfoDTOByAccount(String account);
 }

@@ -31,14 +31,8 @@ public class Instructor implements Serializable {
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
-    @Schema(description = "辅导员编号 (冗余于user.account)")
-    private String instructorNo;
-
-    @Schema(description = "辅导员姓名 (冗余于user.real_name)")
-    private String instructorName;
-
-    @Schema(description = "手机号 (冗余于user.phone)")
-    private String phoneNumber;
+    @Schema(description = "用户ID (关联user表)")
+    private Long userId;
 
     @Schema(description = "创建时间")
     private LocalDateTime createTime;

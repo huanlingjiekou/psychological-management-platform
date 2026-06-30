@@ -15,7 +15,10 @@ public class InstructorInfoDTO {
     @Schema(description = "辅导员ID")
     private Long id;
 
-    @Schema(description = "辅导员编号")
+    @Schema(description = "用户ID")
+    private Long userId;
+
+    @Schema(description = "辅导员编号 (来自user.account)")
     private String instructorNo;
 
     @Schema(description = "辅导员姓名")

@@ -17,6 +17,9 @@ public interface StudentRemoteService {
     @GetMapping("/info/dto/{studentNo}")
     StudentInfoDTO getStudentInfoDTO(@PathVariable("studentNo") String studentNo);
 
+    @GetMapping("/info/user/{userId}")
+    StudentInfoDTO getStudentInfoByUserId(@PathVariable("userId") Long userId);
+
     
     @PostMapping("/key-focus/history")
     void updateKeyFocusWithHistory(@RequestBody KeyFocusRequest request);

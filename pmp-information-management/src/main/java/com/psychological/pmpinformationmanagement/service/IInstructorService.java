@@ -4,8 +4,11 @@ import com.psychological.pmpinformationmanagement.domain.po.Instructor;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.psychological.pmpinformationmanagement.domain.req.InstructorRegisterRequest;
 import com.psychological.common.api.dto.InstructorInfoDTO;
+import com.psychological.pmpinformationmanagement.domain.vo.InstructorVO;
 
 import java.util.List;
+import java.util.Map;
+import com.psychological.common.api.dto.UserInfoDTO;
 
 /**
  * <p>
@@ -17,9 +20,15 @@ import java.util.List;
  */
 public interface IInstructorService extends IService<Instructor> {
 
-    void registerCounselors(List<InstructorRegisterRequest> requestList);
+    void registerCounselors(List<InstructorRegisterRequest> requestList, List<Long> userIds);
 
     String generateInstructorNumber();
 
     InstructorInfoDTO getInstructorInfoDTO();
+
+    InstructorVO convertToVO(Instructor po);
+
+    InstructorVO convertToVO(Instructor po, Map<Long, UserInfoDTO> userInfoMap);
+
+    Map<Long, UserInfoDTO> batchGetUserInfo(List<Long> userIds);
 }

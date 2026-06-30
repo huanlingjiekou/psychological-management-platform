@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Tag(name = "辅导员管理")
 @RestController
@@ -51,7 +52,7 @@ public class InstructorController {
 
         List<Long> userIds = userRemoteService.registerUsers(userDTOList, RoleEnum.COUNSELOR);
 
-        instructorService.registerCounselors(requestList);
+        instructorService.registerCounselors(requestList, userIds);
 
         return userIds;
     }
@@ -68,25 +69,37 @@ public class InstructorController {
         Page<Instructor> pageParam = new Page<>(page, size);
         LambdaQueryWrapper<Instructor> queryWrapper = new LambdaQueryWrapper<>();
 
-        if (instructorNo != null && !instructorNo.isEmpty()) {
-            queryWrapper.like(Instructor::getInstructorNo, instructorNo);
-        }
-        if (instructorName != null && !instructorName.isEmpty()) {
-            queryWrapper.like(Instructor::getInstructorName, instructorName);
-        }
+        // 注意：由于辅导员编号和姓名存储在user表中，这里无法直接在数据库层面过滤
+        // 过滤逻辑将在转换后通过内存过滤实现
 
         IPage<Instructor> result = instructorService.page(pageParam, queryWrapper);
-        return result.convert(this::convertToVO);
-    }
+        
+        // 批量获取用户信息
+        List<Long> userIds = result.getRecords().stream()
+                .map(Instructor::getUserId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, com.psychological.common.api.dto.UserInfoDTO> userInfoMap = instructorService.batchGetUserInfo(userIds);
 
-
-    private InstructorVO convertToVO(Instructor po) {
-        InstructorVO vo = new InstructorVO();
-        vo.setId(String.valueOf(po.getId()));
-        vo.setInstructorNo(po.getInstructorNo());
-        vo.setInstructorName(po.getInstructorName());
-        vo.setPhoneNumber(po.getPhoneNumber());
-        vo.setCreateTime(po.getCreateTime());
-        return vo;
+        IPage<InstructorVO> voPage = result.convert(po -> {
+            InstructorVO vo = instructorService.convertToVO(po, userInfoMap);
+            vo.setId(String.valueOf(po.getId()));
+            return vo;
+        });
+        
+        // 内存过滤：根据辅导员编号和姓名筛选
+        if (instructorNo != null && !instructorNo.isEmpty()) {
+            voPage.setRecords(voPage.getRecords().stream()
+                    .filter(vo -> vo.getInstructorNo() != null && vo.getInstructorNo().contains(instructorNo))
+                    .toList());
+        }
+        if (instructorName != null && !instructorName.isEmpty()) {
+            voPage.setRecords(voPage.getRecords().stream()
+                    .filter(vo -> vo.getInstructorName() != null && vo.getInstructorName().contains(instructorName))
+                    .toList());
+        }
+        
+        return voPage;
     }
 }
