@@ -19,69 +19,41 @@ public class BottlePoolController {
     private final IBottlePoolService bottlePoolService;
     private final StudentRemoteService studentRemoteService;
 
-    @Operation(summary = "从重点漂流池获取瓶子")
-    @GetMapping("/key")
-    public Long pollFromKeyPool() {
-        return bottlePoolService.pollFromKeyPool();
-    }
-
-    @Operation(summary = "从普通漂流池获取瓶子")
-    @GetMapping("/normal")
-    public Long pollFromNormalPool() {
-        return bottlePoolService.pollFromNormalPool();
-    }
-
-    @Operation(summary = "心理委员抽取漂流瓶")
-    @PostMapping("/counselor/draw")
-    public Long counselorDrawBottle() {
-        StudentInfoDTO currentStudent = studentRemoteService.getCurrentStudentInfo();
-        if (currentStudent == null || currentStudent.getStudentNo() == null) {
-            throw new RuntimeException("获取当前学生信息失败");
-        }
-
-        return bottlePoolService.counselorDrawBottle(currentStudent.getStudentNo());
-    }
-
-    @Operation(summary = "心理委员完成回答")
-    @PostMapping("/counselor/complete")
-    public void counselorCompleteAnswer(@RequestParam Long bottleId) {
-        StudentInfoDTO currentStudent = studentRemoteService.getCurrentStudentInfo();
-        if (currentStudent == null || currentStudent.getStudentNo() == null) {
-            throw new RuntimeException("获取当前学生信息失败");
-        }
-
-        bottlePoolService.counselorCompleteAnswer(bottleId, currentStudent.getStudentNo());
-    }
-
-    @Operation(summary = "辅导员抽取漂流瓶")
-    @PostMapping("/instructor/draw")
-    public Long instructorDrawBottle() {
+    @Operation(summary = "获取漂流瓶")
+    @PostMapping("/draw")
+    public Long drawBottle() {
         Long roleId = UserContext.getRoleId();
-        if (!RoleEnum.COUNSELOR.getValue().equals(roleId)) {
-            throw new RuntimeException("无权限：仅辅导员可抽取");
+        Long userId = UserContext.getUserId();
+        
+        if (userId == null) {
+            throw new RuntimeException("获取当前用户信息失败");
         }
+        
+        boolean isCounselor = RoleEnum.COUNSELOR.getValue().equals(roleId);
+        boolean isStudent = RoleEnum.STUDENT.getValue().equals(roleId);
+        
+        if (!isCounselor && !isStudent) {
+            throw new RuntimeException("无权限：当前角色不可抽取漂流瓶");
+        }
+        
+        if (isStudent) {
+            StudentInfoDTO currentStudent = studentRemoteService.getCurrentStudentInfo();
+            if (currentStudent == null || currentStudent.getStudentNo() == null) {
+                throw new RuntimeException("获取当前学生信息失败");
+            }
+        }
+        
+        return bottlePoolService.drawBottle(userId, isCounselor);
+    }
 
+    @Operation(summary = "完成漂流瓶回答")
+    @PostMapping("/complete")
+    public void completeBottle(@RequestParam Long bottleId) {
         Long userId = UserContext.getUserId();
         if (userId == null) {
             throw new RuntimeException("获取当前用户信息失败");
         }
-
-        return bottlePoolService.instructorDrawBottle(userId);
-    }
-
-    @Operation(summary = "辅导员完成处理")
-    @PostMapping("/instructor/complete")
-    public void instructorCompleteAnswer(@RequestParam Long bottleId) {
-        Long roleId = UserContext.getRoleId();
-        if (!RoleEnum.COUNSELOR.getValue().equals(roleId)) {
-            throw new RuntimeException("无权限：仅辅导员可操作");
-        }
-
-        Long userId = UserContext.getUserId();
-        if (userId == null) {
-            throw new RuntimeException("获取当前用户信息失败");
-        }
-
-        bottlePoolService.instructorCompleteAnswer(bottleId, userId);
+        
+        bottlePoolService.completeAnswer(bottleId, userId);
     }
 }

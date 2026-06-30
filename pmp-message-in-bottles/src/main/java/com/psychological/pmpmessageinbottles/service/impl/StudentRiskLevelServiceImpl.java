@@ -1,6 +1,7 @@
 package com.psychological.pmpmessageinbottles.service.impl;
 
 import com.psychological.pmpmessageinbottles.service.IStudentRiskLevelService;
+import com.psychological.pmpmessageinbottles.utils.RedisKeyConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -15,13 +16,12 @@ public class StudentRiskLevelServiceImpl implements IStudentRiskLevelService {
 
     private final StringRedisTemplate redisTemplate;
 
-    private static final String RISK_LEVEL_KEY_PREFIX = "pmp:msgbot:student:risk:level:";
     private static final int MAX_RISK_LEVEL = 5;
     private static final int SCORE_THRESHOLD = 10;
 
     @Override
     public int getStudentRiskLevel(Long studentId) {
-        String key = RISK_LEVEL_KEY_PREFIX + studentId;
+        String key = RedisKeyConstants.STUDENT_RISK_LEVEL_PREFIX + studentId;
         String value = redisTemplate.opsForValue().get(key);
         
         if (value == null) {
@@ -46,7 +46,7 @@ public class StudentRiskLevelServiceImpl implements IStudentRiskLevelService {
         
         int newLevel = Math.min(currentLevel + 1, MAX_RISK_LEVEL);
         
-        String key = RISK_LEVEL_KEY_PREFIX + studentId;
+        String key = RedisKeyConstants.STUDENT_RISK_LEVEL_PREFIX + studentId;
         redisTemplate.opsForValue().set(key, String.valueOf(newLevel), 30, TimeUnit.DAYS);
         
         log.info("学生风险等级更新: studentId={}, oldLevel={}, newLevel={}, riskScore={}", 

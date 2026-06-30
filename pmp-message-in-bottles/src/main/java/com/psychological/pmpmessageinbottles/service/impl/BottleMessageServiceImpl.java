@@ -3,6 +3,7 @@ package com.psychological.pmpmessageinbottles.service.impl;
 import cn.hutool.core.util.StrUtil;
 import com.psychological.common.api.dto.StudentInfoDTO;
 import com.psychological.common.api.feign.StudentRemoteService;
+import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpmessageinbottles.domain.po.BottleMessage;
 import com.psychological.pmpmessageinbottles.domain.req.ThrowBottleRequest;
 import com.psychological.pmpmessageinbottles.enums.BottleStatusEnum;
@@ -29,13 +30,11 @@ public class BottleMessageServiceImpl extends ServiceImpl<BottleMessageMapper, B
 
     @Override
     public BottleMessage throwBottle(ThrowBottleRequest request) {
-        // 1. 获取当前登录学生信息
-        StudentInfoDTO currentStudent = studentRemoteService.getCurrentStudentInfo();
-        if (currentStudent == null || currentStudent.getId() == null) {
-            throw new RuntimeException("获取当前登录学生信息失败");
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new RuntimeException("获取当前用户信息失败");
         }
 
-        // 2. 格式化心情标签数组为 "焦虑-迷茫-开心" 格式
         String formattedMoodTag = null;
         if (request.getMoodTags() != null && !request.getMoodTags().isEmpty()) {
             formattedMoodTag = request.getMoodTags().stream()
@@ -43,22 +42,19 @@ public class BottleMessageServiceImpl extends ServiceImpl<BottleMessageMapper, B
                 .collect(Collectors.joining("-"));
         }
 
-        // 3. 构建漂流瓶消息
         LocalDateTime now = LocalDateTime.now();
         BottleMessage bottleMessage = new BottleMessage();
-        bottleMessage.setSenderStudentId(currentStudent.getId());
+        bottleMessage.setSenderUserId(userId);
         bottleMessage.setContent(request.getContent());
         bottleMessage.setMoodTag(formattedMoodTag);
-        bottleMessage.setStatus(BottleStatusEnum.PENDING); // 默认待审核
-        bottleMessage.setRiskLevel(RiskLevelEnum.NORMAL); // 默认普通风险
+        bottleMessage.setStatus(BottleStatusEnum.PENDING);
+        bottleMessage.setRiskLevel(RiskLevelEnum.NORMAL);
         bottleMessage.setCreateTime(now);
         bottleMessage.setUpdateTime(now);
 
-        // 4. 插入数据库
         this.save(bottleMessage);
-        log.info("学生 {} 抛送了一个漂流瓶", currentStudent.getStudentNo());
+        log.info("用户 {} 抛送了一个漂流瓶", userId);
 
-        // 5. 发送MQ消息进行审核
         bottleMessageProducer.sendBottleIdForAudit(String.valueOf(bottleMessage.getId()));
 
         return bottleMessage;

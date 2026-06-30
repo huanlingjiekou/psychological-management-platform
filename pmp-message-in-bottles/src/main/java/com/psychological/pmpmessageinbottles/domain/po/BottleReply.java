@@ -35,7 +35,7 @@ public class BottleReply implements Serializable {
     @Schema(description = "关联瓶子ID")
     private Long bottleId;
 
-    @Schema(description = "回复人ID（可能是心理委员ID或辅导员ID）")
+    @Schema(description = "来源user表")
     private Long respondentId;
 
     @Schema(description = "回复人角色：1-心理委员, 2-辅导员")

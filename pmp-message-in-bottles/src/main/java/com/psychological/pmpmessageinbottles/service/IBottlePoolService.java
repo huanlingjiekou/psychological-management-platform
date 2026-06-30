@@ -22,38 +22,25 @@ public interface IBottlePoolService {
     Long pollFromNormalPool();
 
     /**
-     * 心理委员抽取漂流瓶
-     * @param counselorStudentId 心理委员学号
+     * 按角色抽取漂流瓶（辅导员优先重点池）
+     * @param userId 用户ID
+     * @param isCounselor 是否辅导员
      * @return 漂流瓶ID
      */
-    Long counselorDrawBottle(String counselorStudentId);
-
-    /**
-     * 辅导员抽取漂流瓶（优先重点池，再普通池）
-     * @param counselorUserId 辅导员用户ID
-     * @return 漂流瓶ID
-     */
-    Long instructorDrawBottle(Long counselorUserId);
+    Long drawBottle(Long userId, boolean isCounselor);
 
     /**
      * 检查并返回漂流瓶（如果超时未处理则重新入队）
      * @param bottleId 漂流瓶ID
-     * @param counselorStudentId 心理委员学号
+     * @param userId 用户ID
      * @return true-已处理，false-超时重新入队
      */
-    boolean checkAndReturnBottle(String bottleId, String counselorStudentId);
+    boolean checkAndReturnBottle(String bottleId, String userId);
 
     /**
-     * 心理委员完成回答（清除锁定）
+     * 完成回答（清除锁定）
      * @param bottleId 漂流瓶ID
-     * @param counselorStudentId 心理委员学号
+     * @param userId 用户ID
      */
-    void counselorCompleteAnswer(Long bottleId, String counselorStudentId);
-
-    /**
-     * 辅导员完成处理（清除锁定）
-     * @param bottleId 漂流瓶ID
-     * @param counselorUserId 辅导员用户ID
-     */
-    void instructorCompleteAnswer(Long bottleId, Long counselorUserId);
+    void completeAnswer(Long bottleId, Long userId);
 }

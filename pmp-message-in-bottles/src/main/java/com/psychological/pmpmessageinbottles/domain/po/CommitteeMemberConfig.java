@@ -32,8 +32,8 @@ public class CommitteeMemberConfig implements Serializable {
     private Long id;
 
 
-    @Schema(description = "学生id")
-    private Long studentId;
+    @Schema(description = "用户id")
+    private Long userId;
 
     @Schema(description = "负责管理的班级代码/ID")
     private String targetClassCode;

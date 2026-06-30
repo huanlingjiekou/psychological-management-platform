@@ -57,9 +57,9 @@ public class BottleAuditConsumer {
                 log.info("漂流瓶风险评估分数: bottleId={}, riskScore={}", bottleId, riskScore);
                 
                 int studentRiskLevel = studentRiskLevelService.updateStudentRiskLevel(
-                    bottle.getSenderStudentId(), riskScore);
-                log.info("学生风险等级: studentId={}, riskLevel={}", 
-                    bottle.getSenderStudentId(), studentRiskLevel);
+                    bottle.getSenderUserId(), riskScore);
+                log.info("学生风险等级: userId={}, riskLevel={}", 
+                    bottle.getSenderUserId(), studentRiskLevel);
                 
                 bottlePoolService.addBottleToPool(bottle.getId(), studentRiskLevel);
             }
