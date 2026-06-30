@@ -19,6 +19,7 @@ import com.psychological.pmpinformationmanagement.domain.po.Student;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
 import com.psychological.common.api.dto.StudentInfoDTO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
+import com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterWeekOptionVO;
 import com.psychological.pmpinformationmanagement.mapper.ClassMapper;
@@ -33,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.Objects;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.temporal.ChronoUnit;
@@ -59,7 +60,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     @Override
     @Transactional
     @RequireRole({RoleEnum.COUNSELOR, RoleEnum.SCHOOL_ADMIN})
-    public void registerStudents(List<StudentRegisterRequest> requestList) {
+    public void registerStudents(List<StudentRegisterRequest> requestList, List<Long> userIds) {
         List<String> classNumbers = requestList.stream()
                 .map(StudentRegisterRequest::getClassNumber)
                 .filter(cn -> cn != null && !cn.isEmpty())
@@ -88,17 +89,18 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
             }
         }
 
-        List<Student> students = requestList.stream().map(req -> {
+        List<Student> students = new ArrayList<>();
+        for (int i = 0; i < requestList.size(); i++) {
+            StudentRegisterRequest req = requestList.get(i);
+            Long userId = userIds.get(i);
+            
             Student student = new Student();
-            student.setStudentNo(req.getStudentNo());
-            student.setStudentName(req.getStudentName());
-            student.setGender(req.getGender() == com.psychological.common.web.enums.GenderEnum.MALE ? 1 : 0);
-            student.setPhoneNumber(req.getPhoneNumber());
+            student.setUserId(userId);
             student.setClassId(classNumberToIdMap.get(req.getClassNumber()));
             student.setSemesterId(enrollmentTimeToSemesterIdMap.get(req.getEnrollmentTime()));
             student.setIsKeyFocus(false);
-            return student;
-        }).toList();
+            students.add(student);
+        }
 
         saveBatch(students);
     }
@@ -119,12 +121,6 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     private IPage<StudentVO> pageStudentsForAdmin(Page<Student> pageParam, String studentNo, String studentName, Long classId, Boolean isKeyFocus) {
         LambdaQueryWrapper<Student> queryWrapper = new LambdaQueryWrapper<>();
 
-        if (studentNo != null && !studentNo.isEmpty()) {
-            queryWrapper.like(Student::getStudentNo, studentNo);
-        }
-        if (studentName != null && !studentName.isEmpty()) {
-            queryWrapper.like(Student::getStudentName, studentName);
-        }
         if (classId != null) {
             queryWrapper.eq(Student::getClassId, classId);
         }
@@ -133,7 +129,30 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         }
 
         IPage<Student> result = page(pageParam, queryWrapper);
-        return result.convert(this::convertToVO);
+        
+        // 批量获取用户信息
+        List<Long> userIds = result.getRecords().stream()
+                .map(Student::getUserId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, UserInfoDTO> userInfoMap = batchGetUserInfo(userIds);
+
+        // 过滤：如果有学号或姓名筛选，在内存中过滤
+        IPage<StudentVO> voPage = result.convert(po -> convertToVO(po, userInfoMap));
+        
+        if (studentNo != null && !studentNo.isEmpty()) {
+            voPage.setRecords(voPage.getRecords().stream()
+                    .filter(vo -> vo.getStudentNo() != null && vo.getStudentNo().contains(studentNo))
+                    .toList());
+        }
+        if (studentName != null && !studentName.isEmpty()) {
+            voPage.setRecords(voPage.getRecords().stream()
+                    .filter(vo -> vo.getStudentName() != null && vo.getStudentName().contains(studentName))
+                    .toList());
+        }
+        
+        return voPage;
     }
 
     private IPage<StudentVO> pageStudentsForInstructor(Page<Student> pageParam, String studentNo, String studentName, Long classId, Boolean isKeyFocus) {
@@ -144,7 +163,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
         Instructor instructor = instructorMapper.selectOne(
                 new LambdaQueryWrapper<Instructor>()
-                        .eq(Instructor::getInstructorNo, currentUserInfo.getAccount()));
+                        .eq(Instructor::getUserId, currentUserInfo.getId()));
         if (instructor == null) {
             return new Page<>(pageParam.getCurrent(), pageParam.getSize());
         }
@@ -163,12 +182,6 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         LambdaQueryWrapper<Student> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.in(Student::getClassId, classIds);
 
-        if (studentNo != null && !studentNo.isEmpty()) {
-            queryWrapper.like(Student::getStudentNo, studentNo);
-        }
-        if (studentName != null && !studentName.isEmpty()) {
-            queryWrapper.like(Student::getStudentName, studentName);
-        }
         if (classId != null) {
             queryWrapper.eq(Student::getClassId, classId);
         }
@@ -177,15 +190,59 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         }
 
         IPage<Student> result = page(pageParam, queryWrapper);
-        return result.convert(this::convertToVO);
+        
+        // 批量获取用户信息
+        List<Long> userIds = result.getRecords().stream()
+                .map(Student::getUserId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<Long, UserInfoDTO> userInfoMap = batchGetUserInfo(userIds);
+
+        IPage<StudentVO> voPage = result.convert(po -> convertToVO(po, userInfoMap));
+        
+        if (studentNo != null && !studentNo.isEmpty()) {
+            voPage.setRecords(voPage.getRecords().stream()
+                    .filter(vo -> vo.getStudentNo() != null && vo.getStudentNo().contains(studentNo))
+                    .toList());
+        }
+        if (studentName != null && !studentName.isEmpty()) {
+            voPage.setRecords(voPage.getRecords().stream()
+                    .filter(vo -> vo.getStudentName() != null && vo.getStudentName().contains(studentName))
+                    .toList());
+        }
+        
+        return voPage;
+    }
+
+    private Map<Long, UserInfoDTO> batchGetUserInfo(List<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return new HashMap<>();
+        }
+        List<UserInfoDTO> userInfoList = userRemoteService.getUsersByIds(userIds);
+        Map<Long, UserInfoDTO> map = new HashMap<>();
+        if (userInfoList != null) {
+            for (UserInfoDTO dto : userInfoList) {
+                if (dto != null && dto.getId() != null) {
+                    map.put(dto.getId(), dto);
+                }
+            }
+        }
+        return map;
+    }
+
+    private UserInfoDTO getUserInfo(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        List<UserInfoDTO> list = userRemoteService.getUsersByIds(List.of(userId));
+        return list != null && !list.isEmpty() ? list.get(0) : null;
     }
 
     @Override
     public StudentInfoDTO getStudentInfoByUserId(Long userId) {
-        UserInfoDTO currentUserInfo = userRemoteService.getCurrentUserInfo();
-        String account = currentUserInfo.getAccount();
         Student student = lambdaQuery()
-                .eq(Student::getStudentNo, account)
+                .eq(Student::getUserId, userId)
                 .one();
         
         if (student == null) {
@@ -194,13 +251,18 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
         StudentInfoDTO dto = new StudentInfoDTO();
         dto.setId(student.getId());
-        dto.setStudentNo(student.getStudentNo());
-        dto.setStudentName(student.getStudentName());
-        dto.setGender(student.getGender());
-        dto.setPhoneNumber(student.getPhoneNumber());
         dto.setClassId(student.getClassId());
         dto.setIsKeyFocus(student.getIsKeyFocus());
         dto.setCreateTime(student.getCreateTime());
+
+        // 从远程服务获取用户信息
+        UserInfoDTO userInfo = getUserInfo(student.getUserId());
+        if (userInfo != null) {
+            dto.setStudentNo(userInfo.getAccount());
+            dto.setStudentName(userInfo.getRealName());
+            dto.setGender(userInfo.getGender() != null ? userInfo.getGender().getValue() : null);
+            dto.setPhoneNumber(userInfo.getPhoneNumber());
+        }
 
         if (student.getSemesterId() != null) {
             Semester semester = semesterMapper.selectById(student.getSemesterId());
@@ -222,63 +284,66 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     @Override
     public StudentVO getStudentInfo(Long userId) {
         Student student = lambdaQuery()
-                .eq(Student::getId, userId)
+                .eq(Student::getUserId, userId)
                 .one();
         
         if (student == null) {
             return null;
         }
 
-        StudentVO vo = new StudentVO();
-        vo.setStudentNo(student.getStudentNo());
-        vo.setStudentName(student.getStudentName());
-        vo.setGender(student.getGender());
-        vo.setPhoneNumber(student.getPhoneNumber());
-        vo.setClassId(student.getClassId() != null ? String.valueOf(student.getClassId()) : null);
-        vo.setIsKeyFocus(student.getIsKeyFocus());
-        vo.setCreateTime(student.getCreateTime());
-
-        if (student.getSemesterId() != null) {
-            Semester semester = semesterMapper.selectById(student.getSemesterId());
-            if (semester != null) {
-                vo.setEnrollmentTime(semester.getStartTime());
-            }
-        }
-
-        if (student.getClassId() != null) {
-            com.psychological.pmpinformationmanagement.domain.po.Class clazz = classMapper.selectById(student.getClassId());
-            if (clazz != null) {
-                vo.setClassName(clazz.getClassName());
-            }
-        }
-
+        UserInfoDTO userInfo = getUserInfo(student.getUserId());
+        StudentVO vo = convertToVO(student, userInfo != null ? Map.of(student.getUserId(), userInfo) : new HashMap<>());
         return vo;
     }
 
     @Override
     public StudentDetailDTO getCurrentStudentDetail(String studentNo) {
-        Student one = lambdaQuery().eq(Student::getStudentNo, studentNo).one();
-        if (one == null) {
+        // 通过账号获取用户信息
+        UserInfoDTO userInfo = null;
+        try {
+            // 尝试通过远程服务获取当前用户信息
+            userInfo = userRemoteService.getCurrentUserInfo();
+        } catch (Exception e) {
+            // 忽略
+        }
+        
+        Student student = null;
+        if (userInfo != null && userInfo.getAccount() != null && userInfo.getAccount().equals(studentNo)) {
+            student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
+        } else if (userInfo != null) {
+            student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
+        }
+        
+        if (student == null) {
             return null;
         }
 
         StudentDetailDTO dto = new StudentDetailDTO();
-        dto.setStudentNo(one.getStudentNo());
-        dto.setStudentName(one.getStudentName());
-        dto.setGender(one.getGender());
-        dto.setPhoneNumber(one.getPhoneNumber());
-        dto.setIsKeyFocus(one.getIsKeyFocus());
-        dto.setCreateTime(one.getCreateTime());
+        dto.setUserId(student.getUserId());
+        dto.setIsKeyFocus(student.getIsKeyFocus());
+        dto.setCreateTime(student.getCreateTime());
 
-        if (one.getSemesterId() != null) {
-            Semester semester = semesterMapper.selectById(one.getSemesterId());
+        // 从远程服务获取用户信息填充
+        UserInfoDTO finalUserInfo = userInfo;
+        if (finalUserInfo == null) {
+            finalUserInfo = getUserInfo(student.getUserId());
+        }
+        if (finalUserInfo != null) {
+            dto.setStudentNo(finalUserInfo.getAccount());
+            dto.setStudentName(finalUserInfo.getRealName());
+            dto.setGender(finalUserInfo.getGender() != null ? finalUserInfo.getGender().getValue() : null);
+            dto.setPhoneNumber(finalUserInfo.getPhoneNumber());
+        }
+
+        if (student.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(student.getSemesterId());
             if (semester != null) {
                 dto.setEnrollmentTime(semester.getStartTime());
             }
         }
 
-        if (one.getClassId() != null) {
-            Class aClass = classMapper.selectById(one.getClassId());
+        if (student.getClassId() != null) {
+            Class aClass = classMapper.selectById(student.getClassId());
             if (aClass != null) {
                 dto.setClassName(aClass.getClassName());
             }
@@ -289,10 +354,20 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public SemesterWeekOptionVO getSemesterWeekOptions(String studentNo) {
-        Student student = lambdaQuery()
-                .eq(Student::getStudentNo, studentNo)
-                .select(Student::getSemesterId)
-                .one();
+        UserInfoDTO userInfo = null;
+        try {
+            userInfo = userRemoteService.getCurrentUserInfo();
+        } catch (Exception e) {
+            // 忽略
+        }
+        
+        Student student = null;
+        if (userInfo != null) {
+            student = lambdaQuery()
+                    .eq(Student::getUserId, userInfo.getId())
+                    .select(Student::getSemesterId)
+                    .one();
+        }
 
         SemesterWeekOptionVO vo = new SemesterWeekOptionVO();
         List<String> semesters = new ArrayList<>();
@@ -372,15 +447,50 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public StudentInfoDTO getStudentInfoDTO(String studentNo) {
-        Student one = lambdaQuery().eq(Student::getStudentNo, studentNo).select(Student::getId).one();
+        // 通过远程服务获取用户信息
+        UserInfoDTO userInfo = null;
+        try {
+            // 通过当前用户获取，或者根据账号匹配
+            UserInfoDTO currentUser = userRemoteService.getCurrentUserInfo();
+            if (currentUser != null && studentNo.equals(currentUser.getAccount())) {
+                userInfo = currentUser;
+            }
+        } catch (Exception e) {
+            // 忽略
+        }
+        
+        if (userInfo == null) {
+            return null;
+        }
+        
+        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).select(Student::getId).one();
+        if (student == null) {
+            return null;
+        }
+        
         StudentInfoDTO dto = new StudentInfoDTO();
-        dto.setId(one.getId());
+        dto.setId(student.getId());
+        dto.setStudentNo(userInfo.getAccount());
+        dto.setStudentName(userInfo.getRealName());
+        dto.setGender(userInfo.getGender() != null ? userInfo.getGender().getValue() : null);
+        dto.setPhoneNumber(userInfo.getPhoneNumber());
         return dto;
     }
 
     @Override
     public void setKeyFocus(String studentNo, Boolean isKeyFocus) {
-        Student student = lambdaQuery().eq(Student::getStudentNo, studentNo).one();
+        UserInfoDTO userInfo = null;
+        try {
+            userInfo = userRemoteService.getCurrentUserInfo();
+        } catch (Exception e) {
+            // 忽略
+        }
+        
+        if (userInfo == null) {
+            return;
+        }
+        
+        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
         if (student != null) {
             student.setIsKeyFocus(isKeyFocus);
             updateById(student);
@@ -389,7 +499,18 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public void updateKeyFocusWithHistory(String studentNo, Boolean isKeyFocus) {
-        Student student = lambdaQuery().eq(Student::getStudentNo, studentNo).one();
+        UserInfoDTO userInfo = null;
+        try {
+            userInfo = userRemoteService.getCurrentUserInfo();
+        } catch (Exception e) {
+            // 忽略
+        }
+        
+        if (userInfo == null) {
+            return;
+        }
+        
+        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
         if (student != null) {
             // 更新当前重点关注状态
             student.setIsKeyFocus(isKeyFocus);
@@ -401,14 +522,26 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public StudentVO convertToVO(Student po) {
+        return convertToVO(po, new HashMap<>());
+    }
+
+    private StudentVO convertToVO(Student po, Map<Long, UserInfoDTO> userInfoMap) {
         StudentVO vo = new StudentVO();
-        vo.setStudentNo(po.getStudentNo());
-        vo.setStudentName(po.getStudentName());
-        vo.setGender(po.getGender());
-        vo.setPhoneNumber(po.getPhoneNumber());
+        vo.setUserId(po.getUserId());
         vo.setClassId(po.getClassId() != null ? String.valueOf(po.getClassId()) : null);
         vo.setIsKeyFocus(po.getIsKeyFocus());
         vo.setCreateTime(po.getCreateTime());
+
+        // 从远程服务获取用户信息填充
+        if (po.getUserId() != null && userInfoMap.containsKey(po.getUserId())) {
+            UserInfoDTO userInfo = userInfoMap.get(po.getUserId());
+            if (userInfo != null) {
+                vo.setStudentNo(userInfo.getAccount());
+                vo.setStudentName(userInfo.getRealName());
+                vo.setGender(userInfo.getGender() != null ? userInfo.getGender().getValue() : null);
+                vo.setPhoneNumber(userInfo.getPhoneNumber());
+            }
+        }
 
         // 通过 semesterId 查询学期信息获取入学时间
         if (po.getSemesterId() != null) {
@@ -430,12 +563,21 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     }
 
     @Override
-    public com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO getFutureSemestersByStudentNo(String studentNo) {
-        // 根据学号查询学生信息
-        Student student = lambdaQuery()
-                .eq(Student::getStudentNo, studentNo)
-                .select(Student::getSemesterId)
-                .one();
+    public SemesterListVO getFutureSemestersByStudentNo(String studentNo) {
+        UserInfoDTO userInfo = null;
+        try {
+            userInfo = userRemoteService.getCurrentUserInfo();
+        } catch (Exception e) {
+            // 忽略
+        }
+        
+        Student student = null;
+        if (userInfo != null) {
+            student = lambdaQuery()
+                    .eq(Student::getUserId, userInfo.getId())
+                    .select(Student::getSemesterId)
+                    .one();
+        }
 
         if (student == null || student.getSemesterId() == null) {
             return new com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO(List.of(), null);

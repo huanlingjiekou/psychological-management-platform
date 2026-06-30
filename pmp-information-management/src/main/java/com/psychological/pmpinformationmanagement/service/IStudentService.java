@@ -24,7 +24,7 @@ import java.util.List;
  */
 public interface IStudentService extends IService<Student> {
 
-    void registerStudents(List<StudentRegisterRequest> requestList);
+    void registerStudents(List<StudentRegisterRequest> requestList, List<Long> userIds);
 
     IPage<StudentVO> pageStudents(Integer page, Integer size, String studentNo, String studentName, Long classId, Boolean isKeyFocus);
 

@@ -10,8 +10,10 @@ import java.time.LocalDateTime;
 @Schema(description = "学生详情")
 public class StudentDetailDTO {
 
+    @Schema(description = "用户ID")
+    private Long userId;
 
-    @Schema(description = "学号")
+    @Schema(description = "学号 (来自user.account)")
     private String studentNo;
 
     @Schema(description = "学生姓名")

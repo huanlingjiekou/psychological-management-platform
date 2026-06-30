@@ -33,19 +33,10 @@ public class Student implements Serializable {
     @TableId(value = "id", type = IdType.ASSIGN_ID)
     private Long id;
 
-    @Schema(description = "学号 (冗余于user.account)")
-    private String studentNo;
+    @Schema(description = "用户ID (关联user表)")
+    private Long userId;
 
-    @Schema(description = "学生姓名 (冗余于user.real_name)")
-    private String studentName;
-
-    @Schema(description = "性别 (冗余于user, 0:女 1:男)")
-    private Integer gender;
-
-    @Schema(description = "手机号 (冗余于user)")
-    private String phoneNumber;
-
-    @Schema(description = "所属班级ID (冗余于class.id)")
+    @Schema(description = "来源class表)")
     private Long classId;
 
     @Schema(description = "学期ID (关联semester表)")
@@ -70,6 +61,5 @@ public class Student implements Serializable {
      */
     @Schema(description = "家长联系方式")
     private String parentContact;
-
 
 }

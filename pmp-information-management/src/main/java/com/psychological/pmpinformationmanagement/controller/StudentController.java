@@ -61,7 +61,7 @@ public class StudentController {
 
         List<Long> userIds = userRemoteService.registerUsers(userDTOList, RoleEnum.STUDENT);
 
-        studentService.registerStudents(requestList);
+        studentService.registerStudents(requestList, userIds);
 
         return userIds;
     }
@@ -96,6 +96,12 @@ public class StudentController {
     @GetMapping("/info/dto/{studentNo}")
     public StudentInfoDTO getStudentInfoDTO(@PathVariable("studentNo") String studentNo) {
         return studentService.getStudentInfoDTO(studentNo);
+    }
+
+    @Operation(summary = "通过userId获取学生信息")
+    @GetMapping("/info/user/{userId}")
+    public StudentInfoDTO getStudentInfoByUserId(@PathVariable("userId") Long userId) {
+        return studentService.getStudentInfoByUserId(userId);
     }
 
     @Operation(summary = "获取学生详情")

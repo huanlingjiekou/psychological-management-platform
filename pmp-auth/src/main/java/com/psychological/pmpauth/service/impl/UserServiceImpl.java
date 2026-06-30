@@ -2,6 +2,7 @@ package com.psychological.pmpauth.service.impl;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.psychological.common.api.dto.UserInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.dto.UserUpdateDTO;
 import com.psychological.common.core.exception.BadRequestException;
@@ -51,6 +52,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         }
         User user = getById(userId);
         return convertToDTO(user);
+    }
+
+    @Override
+    public UserInfoDTO getCurrentUserInfoDTO() {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            throw new UnauthorizedException("请先登录");
+        }
+        User user = getById(userId);
+        return convertToUserInfoDTO(user);
     }
 
     @Override
@@ -189,5 +200,37 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         }
 
         removeBatchByIds(ids);
+    }
+
+    @Override
+    public List<UserInfoDTO> getUserInfoDTOsByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        
+        List<User> users = lambdaQuery().in(User::getId, ids).list();
+        return users.stream().map(this::convertToUserInfoDTO).toList();
+    }
+
+    @Override
+    public UserInfoDTO convertToUserInfoDTO(User user) {
+        if (user == null) {
+            return null;
+        }
+        UserInfoDTO dto = new UserInfoDTO();
+        dto.setId(user.getId());
+        dto.setAccount(user.getAccount());
+        dto.setRealName(user.getRealName());
+        dto.setGender(user.getGender());
+        dto.setPhoneNumber(user.getPhoneNumber());
+        dto.setRoleId(user.getRoleId());
+        dto.setCreateTime(user.getCreateTime());
+        return dto;
+    }
+
+    @Override
+    public UserInfoDTO getUserInfoDTOByAccount(String account) {
+        User user = getByAccount(account);
+        return convertToUserInfoDTO(user);
     }
 }
