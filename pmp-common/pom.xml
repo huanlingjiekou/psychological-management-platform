@@ -25,6 +25,7 @@
         <module>pmp-excel-parsing</module>
         <module>pmp-actuator-prometheus</module>
         <module>pmp-common-rabbitmq</module>
+        <module>pmp-common-elasticsearch</module>
     </modules>
 
 </project>

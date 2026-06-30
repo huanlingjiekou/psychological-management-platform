@@ -19,6 +19,7 @@
         <module>pmp-information-management</module>
         <module>pmp-key-object-tracking</module>
         <module>pmp-questionnaire</module>
+        <module>pmp-message-in-bottles</module>
     </modules>
 
     <properties>
@@ -146,6 +147,16 @@
             <dependency>
                 <groupId>com.psychological</groupId>
                 <artifactId>pmp-common-satoken-web</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.psychological</groupId>
+                <artifactId>pmp-common-elasticsearch</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.psychological</groupId>
+                <artifactId>pmp-common-rabbitmq</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
