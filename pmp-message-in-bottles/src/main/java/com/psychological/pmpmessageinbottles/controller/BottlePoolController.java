@@ -45,15 +45,4 @@ public class BottlePoolController {
         
         return bottlePoolService.drawBottle(userId, isCounselor);
     }
-
-    @Operation(summary = "完成漂流瓶回答")
-    @PostMapping("/complete")
-    public void completeBottle(@RequestParam Long bottleId) {
-        Long userId = UserContext.getUserId();
-        if (userId == null) {
-            throw new RuntimeException("获取当前用户信息失败");
-        }
-        
-        bottlePoolService.completeAnswer(bottleId, userId);
-    }
 }

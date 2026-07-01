@@ -52,7 +52,7 @@ public class BottleMessage implements Serializable {
     @Schema(description = "最终介入的辅导员的userID（关联user表）")
     private Long finalInstructorId;
 
-    @Schema(description = "状态机：0-待审核, 1-处理中, 2-已处理, 3-已转交辅导员")
+    @Schema(description = "状态机：0-待审核, 1-处理中, 2-已处理, 3-已转交辅导员，4-不通过")
     private BottleStatusEnum status;
 
     @Schema(description = "创建时间")

@@ -16,6 +16,9 @@ public class StudentInfoDTO {
     @Schema(description = "学生ID")
     private Long id;
 
+    @Schema(description = "用户ID (关联user表)")
+    private Long userId;
+
     @Schema(description = "学号")
     private String studentNo;
 

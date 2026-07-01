@@ -32,7 +32,7 @@ public class CommitteeMemberConfig implements Serializable {
     private Long id;
 
 
-    @Schema(description = "用户id")
+    @Schema(description = "心理委员对应用户id")
     private Long userId;
 
     @Schema(description = "负责管理的班级代码/ID")
