@@ -7,7 +7,8 @@ import lombok.Getter;
 @Getter
 public enum RespondentRoleEnum implements BaseEnum<Integer> {
     COMMITTEE_MEMBER(1, "心理委员"),
-    INSTRUCTOR(2, "辅导员");
+    INSTRUCTOR(2, "辅导员"),
+    STUDENT(3, "用户本人");
 
     @EnumValue
     private final Integer value;

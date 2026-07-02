@@ -17,7 +17,4 @@ public class BottleReplyRequest {
     @Size(max = 2000, message = "回复内容不能超过2000个字符")
     @Schema(description = "回复的具体内容")
     private String replyContent;
-
-    @Schema(description = "是否为追问/后续沟通：0-首次回复, 1-后续追问")
-    private Integer isFollowUp;
 }
