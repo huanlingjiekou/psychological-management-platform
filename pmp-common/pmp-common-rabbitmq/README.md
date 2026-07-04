@@ -67,22 +67,7 @@ spring:
 | `RABBITMQ_PASSWORD` | 密码 | guest |
 | `RABBITMQ_VIRTUAL_HOST` | 虚拟主机 | / |
 
-### 微服务 application.yml 引用
 
-```yaml
-spring:
-  application:
-    name: pmp-auth
-  
-  # 引入 Nacos 共享配置
-  cloud:
-    nacos:
-      config:
-        extension-configs:
-          - data-id: shared-rabbitmq.yaml
-            group: DEFAULT_GROUP
-            refresh: true
-```
 
 ## 核心组件
 
@@ -151,132 +136,8 @@ public class RabbitMQConsumer {
 | Fanout | 广播到所有绑定队列 | 广播消息 |
 | Headers | 根据消息头匹配 | 复杂条件路由 |
 
-## 最佳实践
 
-### 1. 声明队列和交换机
 
-```java
-import org.springframework.amqp.core.*;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-
-@Configuration
-public class RabbitMQConfig {
-
-    // 声明队列
-    @Bean
-    public Queue exampleQueue() {
-        return QueueBuilder.durable("example.queue")
-                .withArgument("x-dead-letter-exchange", "example.dlx.exchange")
-                .build();
-    }
-
-    // 声明交换机
-    @Bean
-    public DirectExchange exampleExchange() {
-        return ExchangeBuilder.directExchange("example.exchange").durable(true).build();
-    }
-
-    // 绑定队列到交换机
-    @Bean
-    public Binding exampleBinding(Queue exampleQueue, DirectExchange exampleExchange) {
-        return BindingBuilder.bind(exampleQueue).to(exampleExchange).with("example.routing.key");
-    }
-}
-```
-
-### 2. 消息序列化
-
-默认使用 JSON 序列化，确保消息体为可序列化对象。
-
-### 3. 异常处理
-
-```java
-@RabbitListener(queues = "example.queue")
-public void handleMessage(String message, Channel channel, Message messageObj) throws IOException {
-    try {
-        // 处理消息
-        processMessage(message);
-        // 手动确认
-        channel.basicAck(messageObj.getMessageProperties().getDeliveryTag(), false);
-    } catch (Exception e) {
-        // 拒绝消息并重新入队（最多重试3次）
-        if (messageObj.getMessageProperties().getRedelivered()) {
-            channel.basicReject(messageObj.getMessageProperties().getDeliveryTag(), false);
-        } else {
-            channel.basicNack(messageObj.getMessageProperties().getDeliveryTag(), false, true);
-        }
-    }
-}
-```
-
-## Docker 部署 RabbitMQ
-
-### 单机部署
-
-```bash
-docker run -d \
-  --name rabbitmq \
-  -p 5672:5672 \
-  -p 15672:15672 \
-  -e RABBITMQ_DEFAULT_USER=admin \
-  -e RABBITMQ_DEFAULT_PASS=password \
-  rabbitmq:3.13-management
-```
-
-### Docker Compose
-
-```yaml
-version: '3.8'
-services:
-  rabbitmq:
-    image: rabbitmq:3.13-management
-    container_name: rabbitmq
-    ports:
-      - "5672:5672"    # AMQP 端口
-      - "15672:15672"  # 管理界面端口
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-admin}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-password}
-      RABBITMQ_DEFAULT_VHOST: /
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    restart: always
-
-volumes:
-  rabbitmq-data:
-```
-
-### 访问管理界面
-
-打开浏览器访问 `http://localhost:15672`，使用配置的用户名和密码登录。
-
-## 监控与运维
-
-### 常用命令
-
-```bash
-# 查看队列状态
-rabbitmqctl list_queues
-
-# 查看交换机状态
-rabbitmqctl list_exchanges
-
-# 查看绑定关系
-rabbitmqctl list_bindings
-
-# 查看消费者状态
-rabbitmqctl list_consumers
-
-# 清除队列消息
-rabbitmqctl purge_queue example.queue
-```
-
-### 健康检查
-
-```bash
-# 检查 RabbitMQ 状态
-rabbitmqctl status
 ```
 
 ## 注意事项

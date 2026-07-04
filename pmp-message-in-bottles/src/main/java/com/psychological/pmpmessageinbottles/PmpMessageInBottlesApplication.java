@@ -6,8 +6,8 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.data.elasticsearch.repository.config.EnableElasticsearchRepositories;
 
 @SpringBootApplication
-@EnableFeignClients
 @EnableElasticsearchRepositories
+@EnableFeignClients(basePackages = "com.psychological.common.api.feign")
 public class PmpMessageInBottlesApplication {
 
     public static void main(String[] args) {
