@@ -251,6 +251,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
         StudentInfoDTO dto = new StudentInfoDTO();
         dto.setId(student.getId());
+        dto.setUserId(student.getUserId());
         dto.setClassId(student.getClassId());
         dto.setIsKeyFocus(student.getIsKeyFocus());
         dto.setCreateTime(student.getCreateTime());
@@ -453,17 +454,36 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
             return null;
         }
         
-        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).select(Student::getId).one();
+        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
         if (student == null) {
             return null;
         }
         
         StudentInfoDTO dto = new StudentInfoDTO();
         dto.setId(student.getId());
+        dto.setUserId(student.getUserId());
         dto.setStudentNo(userInfo.getAccount());
         dto.setStudentName(userInfo.getRealName());
         dto.setGender(userInfo.getGender() != null ? userInfo.getGender().getValue() : null);
         dto.setPhoneNumber(userInfo.getPhoneNumber());
+        dto.setClassId(student.getClassId());
+        dto.setIsKeyFocus(student.getIsKeyFocus());
+        dto.setCreateTime(student.getCreateTime());
+        
+        if (student.getSemesterId() != null) {
+            Semester semester = semesterMapper.selectById(student.getSemesterId());
+            if (semester != null) {
+                dto.setEnrollmentTime(semester.getStartTime());
+            }
+        }
+        
+        if (student.getClassId() != null) {
+            com.psychological.pmpinformationmanagement.domain.po.Class clazz = classMapper.selectById(student.getClassId());
+            if (clazz != null) {
+                dto.setClassName(clazz.getClassName());
+            }
+        }
+        
         return dto;
     }
 

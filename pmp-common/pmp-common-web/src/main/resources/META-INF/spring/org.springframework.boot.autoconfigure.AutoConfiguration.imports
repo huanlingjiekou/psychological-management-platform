@@ -1,3 +1,4 @@
 com.psychological.common.web.config.WebMvcConfig
 com.psychological.common.web.config.GlobalResponseAdvice
 com.psychological.common.web.config.GlobalExceptionAdvice
+com.psychological.common.web.interceptor.UserInfoInterceptor
