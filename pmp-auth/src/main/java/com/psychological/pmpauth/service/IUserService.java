@@ -4,6 +4,7 @@ import com.psychological.common.api.dto.UserInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.dto.UserUpdateDTO;
 import com.psychological.common.web.enums.RoleEnum;
+import com.psychological.pmpauth.domain.dto.UpdatePasswordRequest;
 import com.psychological.pmpauth.domain.dto.UserDTO;
 import com.psychological.pmpauth.domain.po.User;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -27,6 +28,8 @@ public interface IUserService extends IService<User> {
     List<Long> registerUsers(List<UserRegisterDTO> dtoList, RoleEnum role);
 
     void updateUsers(List<UserUpdateDTO> dtoList, RoleEnum role);
+
+    void updatePassword(UpdatePasswordRequest request);
 
     void deleteUsers(List<Long> ids, RoleEnum role);
 
