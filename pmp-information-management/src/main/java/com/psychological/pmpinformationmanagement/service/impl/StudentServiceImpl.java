@@ -298,21 +298,17 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public StudentDetailDTO getCurrentStudentDetail(String studentNo) {
-        // 通过账号获取用户信息
         UserInfoDTO userInfo = null;
         try {
-            // 尝试通过远程服务获取当前用户信息
-            userInfo = userRemoteService.getCurrentUserInfo();
+            userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            // 远程服务调用失败，优雅降级
         }
-        
-        Student student = null;
-        if (userInfo != null && userInfo.getAccount() != null && userInfo.getAccount().equals(studentNo)) {
-            student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
-        } else if (userInfo != null) {
-            student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
+        if (userInfo == null) {
+            return null;
         }
+
+        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
         
         if (student == null) {
             return null;
@@ -356,9 +352,9 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     public SemesterWeekOptionVO getSemesterWeekOptions(String studentNo) {
         UserInfoDTO userInfo = null;
         try {
-            userInfo = userRemoteService.getCurrentUserInfo();
+            userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            // 远程服务调用失败，优雅降级
         }
         
         Student student = null;
@@ -447,18 +443,12 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public StudentInfoDTO getStudentInfoDTO(String studentNo) {
-        // 通过远程服务获取用户信息
         UserInfoDTO userInfo = null;
         try {
-            // 通过当前用户获取，或者根据账号匹配
-            UserInfoDTO currentUser = userRemoteService.getCurrentUserInfo();
-            if (currentUser != null && studentNo.equals(currentUser.getAccount())) {
-                userInfo = currentUser;
-            }
+            userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            // 远程服务调用失败，优雅降级
         }
-        
         if (userInfo == null) {
             return null;
         }
@@ -481,11 +471,10 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     public void setKeyFocus(String studentNo, Boolean isKeyFocus) {
         UserInfoDTO userInfo = null;
         try {
-            userInfo = userRemoteService.getCurrentUserInfo();
+            userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            // 远程服务调用失败，优雅降级
         }
-        
         if (userInfo == null) {
             return;
         }
@@ -501,11 +490,10 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     public void updateKeyFocusWithHistory(String studentNo, Boolean isKeyFocus) {
         UserInfoDTO userInfo = null;
         try {
-            userInfo = userRemoteService.getCurrentUserInfo();
+            userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            // 远程服务调用失败，优雅降级
         }
-        
         if (userInfo == null) {
             return;
         }
@@ -566,9 +554,9 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
     public SemesterListVO getFutureSemestersByStudentNo(String studentNo) {
         UserInfoDTO userInfo = null;
         try {
-            userInfo = userRemoteService.getCurrentUserInfo();
+            userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            // 远程服务调用失败，优雅降级
         }
         
         Student student = null;

@@ -34,7 +34,7 @@ public class StudentPersonalInfoStrategy implements PersonalInfoStrategy<Persona
     public PersonalStudentVO buildPersonalInfo(UserInfoDTO userInfoDTO) {
         Student student = studentMapper.selectOne(
                 new LambdaQueryWrapper<Student>()
-                        .eq(Student::getStudentNo, userInfoDTO.getAccount()));
+                        .eq(Student::getUserId, userInfoDTO.getId()));
 
         if (student == null) {
             return null;
@@ -45,7 +45,7 @@ public class StudentPersonalInfoStrategy implements PersonalInfoStrategy<Persona
         vo.setRealName(userInfoDTO.getRealName());
         vo.setGender(userInfoDTO.getGender() == GenderEnum.MALE ? 1 : 0);
         vo.setPhoneNumber(userInfoDTO.getPhoneNumber());
-        vo.setStudentNo(student.getStudentNo());
+        vo.setStudentNo(userInfoDTO.getAccount());
         vo.setParentContact(student.getParentContact());
 
         if (student.getClassId() != null) {
@@ -78,7 +78,7 @@ public class StudentPersonalInfoStrategy implements PersonalInfoStrategy<Persona
         if (request.getParentContact() != null) {
             studentMapper.update(null,
                     new LambdaUpdateWrapper<Student>()
-                            .eq(Student::getStudentNo, userInfoDTO.getAccount())
+                            .eq(Student::getUserId, userInfoDTO.getId())
                             .set(Student::getParentContact, request.getParentContact()));
         }
     }

@@ -27,7 +27,7 @@ public class CounselorPersonalInfoStrategy implements PersonalInfoStrategy<Perso
     public PersonalInstructorVO buildPersonalInfo(UserInfoDTO userInfoDTO) {
         Instructor instructor = instructorMapper.selectOne(
                 new LambdaQueryWrapper<Instructor>()
-                        .eq(Instructor::getInstructorNo, userInfoDTO.getAccount()));
+                        .eq(Instructor::getUserId, userInfoDTO.getId()));
 
         if (instructor == null) {
             return null;
