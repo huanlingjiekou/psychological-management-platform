@@ -13,12 +13,14 @@
 
     <modules>
         <module>pmp-common</module>
+        <module>pmp-common-ai</module>
         <module>pmp-api</module>
         <module>pmp-gateway</module>
         <module>pmp-auth</module>
         <module>pmp-information-management</module>
         <module>pmp-key-object-tracking</module>
         <module>pmp-questionnaire</module>
+        <module>pmp-ai-analysis</module>
     </modules>
 
     <properties>
