@@ -46,6 +46,7 @@ public class InstructorController {
                     dto.setRealName(req.getInstructorName());
                     dto.setGender(req.getGender());
                     dto.setEmployeeId(req.getInstructorNo());
+                    dto.setPhoneNumber(req.getPhoneNumber());
                     return dto;
                 })
                 .toList();

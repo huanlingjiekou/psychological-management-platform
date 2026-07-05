@@ -55,6 +55,7 @@ public class StudentController {
                     dto.setPassword(req.getPassword());
                     dto.setRealName(req.getStudentName());
                     dto.setGender(req.getGender());
+                    dto.setPhoneNumber(req.getPhoneNumber());
                     return dto;
                 })
                 .toList();

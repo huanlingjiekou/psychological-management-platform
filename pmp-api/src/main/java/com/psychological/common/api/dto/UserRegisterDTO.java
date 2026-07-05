@@ -24,4 +24,7 @@ public class UserRegisterDTO {
 
     @Schema(description = "辅导员编号 (仅注册辅导员时需要)")
     private String employeeId;
+
+    @Schema(description = "手机号")
+    private String phoneNumber;
 }
