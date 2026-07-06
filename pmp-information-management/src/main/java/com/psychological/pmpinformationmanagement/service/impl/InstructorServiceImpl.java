@@ -1,5 +1,6 @@
 package com.psychological.pmpinformationmanagement.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.psychological.common.api.dto.UserInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
@@ -12,6 +13,7 @@ import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.po.Instructor;
 import com.psychological.pmpinformationmanagement.domain.req.InstructorRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.InstructorUpdateRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.InstructorVO;
 import com.psychological.common.api.dto.InstructorInfoDTO;
 import com.psychological.pmpinformationmanagement.mapper.InstructorMapper;
@@ -125,5 +127,50 @@ public class InstructorServiceImpl extends ServiceImpl<InstructorMapper, Instruc
             }
         }
         return map;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteInstructor(String instructorNo) {
+        UserInfoDTO userInfo = userRemoteService.getUserByAccount(instructorNo);
+        if (userInfo == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("辅导员不存在，编号：" + instructorNo);
+        }
+
+        Instructor instructor = lambdaQuery()
+                .eq(Instructor::getUserId, userInfo.getId())
+                .one();
+        if (instructor == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("辅导员信息不存在，编号：" + instructorNo);
+        }
+
+        removeById(instructor.getId());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateInstructor(String instructorNo, InstructorUpdateRequest request) {
+        UserInfoDTO userInfo = userRemoteService.getUserByAccount(instructorNo);
+        if (userInfo == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("辅导员不存在，编号：" + instructorNo);
+        }
+
+        com.psychological.common.api.dto.UserUpdateDTO userUpdateDTO = new com.psychological.common.api.dto.UserUpdateDTO();
+        userUpdateDTO.setId(userInfo.getId());
+        userUpdateDTO.setAccount(instructorNo);
+
+        if (request.getInstructorName() != null && !request.getInstructorName().isEmpty()) {
+            userUpdateDTO.setRealName(request.getInstructorName());
+        }
+        if (request.getPhoneNumber() != null) {
+            userUpdateDTO.setPhoneNumber(request.getPhoneNumber());
+        }
+        if (request.getGender() != null) {
+            userUpdateDTO.setGender(request.getGender() == 1
+                    ? com.psychological.common.web.enums.GenderEnum.MALE
+                    : com.psychological.common.web.enums.GenderEnum.FEMALE);
+        }
+
+        userRemoteService.updateUsers(List.of(userUpdateDTO), RoleEnum.COUNSELOR);
     }
 }

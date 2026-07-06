@@ -168,6 +168,11 @@ public class ClassServiceImpl extends ServiceImpl<ClassMapper, Class> implements
         // 更新班级名称
         clazz.setClassName(request.getClassName());
 
+        // 更新班级状态
+        if (request.getClassStatus() != null) {
+            clazz.setClassStatus(request.getClassStatus());
+        }
+
         // 更新辅导员
         if (request.getInstructorNo() != null && !request.getInstructorNo().isEmpty()) {
             // 通过辅导员编号获取用户信息

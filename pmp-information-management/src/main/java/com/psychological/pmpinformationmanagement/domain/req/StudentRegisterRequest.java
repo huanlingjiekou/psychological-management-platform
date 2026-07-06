@@ -4,8 +4,6 @@ import com.psychological.common.web.enums.GenderEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-import java.time.LocalDate;
-
 @Data
 @Schema(description = "学生注册请求")
 public class StudentRegisterRequest {
@@ -28,6 +26,6 @@ public class StudentRegisterRequest {
     @Schema(description = "班级编号")
     private String classNumber;
 
-    @Schema(description = "入学时间")
-    private LocalDate enrollmentTime;
+    @Schema(description = "入学时间（格式：yyyy-MM-dd）")
+    private String enrollmentTime;
 }

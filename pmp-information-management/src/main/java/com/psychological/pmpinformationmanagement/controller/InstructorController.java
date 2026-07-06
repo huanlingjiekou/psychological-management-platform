@@ -12,6 +12,7 @@ import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.dto.InstructorExcelDTO;
 import com.psychological.pmpinformationmanagement.domain.po.Instructor;
 import com.psychological.pmpinformationmanagement.domain.req.InstructorRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.InstructorUpdateRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.InstructorVO;
 import com.psychological.pmpinformationmanagement.service.IInstructorService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -111,6 +112,20 @@ public class InstructorController {
     @PostMapping("/import/preview")
     public List<InstructorExcelDTO> importInstructorPreview(@RequestParam("file") MultipartFile file) throws IOException {
         return ExcelUtils.read(file, InstructorExcelDTO.class);
+    }
+
+    @Operation(summary = "删除辅导员")
+    @DeleteMapping("/{instructorNo}")
+    public void deleteInstructor(@PathVariable("instructorNo") String instructorNo) {
+        instructorService.deleteInstructor(instructorNo);
+    }
+
+    @Operation(summary = "更新辅导员信息")
+    @PutMapping("/{instructorNo}")
+    public void updateInstructor(
+            @PathVariable("instructorNo") String instructorNo,
+            @RequestBody InstructorUpdateRequest request) {
+        instructorService.updateInstructor(instructorNo, request);
     }
 
     @Operation(summary = "确认导入辅导员数据")
