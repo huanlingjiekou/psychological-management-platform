@@ -7,6 +7,7 @@ import com.psychological.pmpmessageinbottles.domain.po.BottleMessage;
 import com.psychological.pmpmessageinbottles.domain.req.ThrowBottleRequest;
 import com.psychological.pmpmessageinbottles.domain.vo.BottleMessageDetailVO;
 import com.psychological.pmpmessageinbottles.domain.vo.BottleMessageHistoryVO;
+import com.psychological.pmpmessageinbottles.domain.vo.BottleMessageVO;
 import com.psychological.pmpmessageinbottles.service.IBottleMessageService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -67,5 +68,15 @@ public class BottleMessageController {
 
         Page<BottleMessage> page = new Page<>(pageNum, pageSize);
         return bottleMessageService.getRepliedBottleHistory(userId, roleId, page);
+    }
+
+    @Operation(summary = "通过班级ID查询漂流瓶（分页）")
+    @GetMapping("/class/{classId}")
+    public IPage<BottleMessageVO> getBottleByClassId(
+            @PathVariable Long classId,
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        Page<BottleMessage> page = new Page<>(pageNum, pageSize);
+        return bottleMessageService.getBottleByClassId(classId, page);
     }
 }

@@ -19,9 +19,6 @@ public class BottleReplyVO {
     @Schema(description = "发言者身份：本人/对方")
     private String speaker;
 
-    @Schema(description = "是否为追问：0-首次回复, 1-后续追问")
-    private Integer isFollowUp;
-
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
