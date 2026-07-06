@@ -29,6 +29,9 @@ public class BottleMessageDetailVO {
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
-    @Schema(description = "回复列表")
-    private List<BottleReplyVO> replies;
+    @Schema(description = "回复")
+    private BottleReplyVO reply;
+
+    @Schema(description = "交流区记录")
+    private List<DiscussionAreaVO> discussions;
 }
