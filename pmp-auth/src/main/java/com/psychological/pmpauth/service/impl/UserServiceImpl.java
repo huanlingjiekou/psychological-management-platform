@@ -117,6 +117,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             user.setPassword(passwordEncoder.encode(dto.getPassword()));
             user.setRealName(dto.getRealName());
             user.setGender(dto.getGender());
+            user.setPhoneNumber(dto.getPhoneNumber());
             user.setRoleId(role.getValue());
             users.add(user);
         }
