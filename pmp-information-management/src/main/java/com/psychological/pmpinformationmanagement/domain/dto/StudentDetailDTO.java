@@ -34,6 +34,9 @@ public class StudentDetailDTO {
     @Schema(description = "是否为重点关注对象 (0:否, 1:是)")
     private Boolean isKeyFocus;
 
+    @Schema(description = "是否有历史重点关注记录 (0:否, 1:是)")
+    private Integer isHistoryKeyFocus;
+
     @Schema(description = "重点关注原因")
     private String focusReason;
 

@@ -1,8 +1,13 @@
 package com.psychological.common.api.feign;
 
+import com.psychological.common.api.dto.AddKeyFocusDTO;
 import com.psychological.common.api.dto.AdditionalInfoOfKeyFocusDTO;
+import com.psychological.common.api.dto.UpdateKeyFocusInfoDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
@@ -18,4 +23,18 @@ public interface KeyFocusRemoteService {
      */
     @GetMapping("/query")
     AdditionalInfoOfKeyFocusDTO getByStudentId(@RequestParam("student_id") Long studentId);
+
+    /**
+     * 添加重点关注对象附加信息
+     * @param request 添加请求
+     */
+    @PostMapping
+    void addKeyFocus(@RequestBody AddKeyFocusDTO request);
+
+    /**
+     * 更新重点关注对象信息
+     * @param request 更新请求
+     */
+    @PutMapping("/info")
+    void updateKeyFocusInfo(@RequestBody UpdateKeyFocusInfoDTO request);
 }

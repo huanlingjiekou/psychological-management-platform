@@ -1,6 +1,5 @@
 package com.psychological.pmpkeyobjecttracking.controller;
 
-import com.psychological.pmpkeyobjecttracking.domain.req.AddWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.req.QueryWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.req.UpdateWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.vo.WeeklyReportVO;
@@ -28,12 +27,6 @@ import java.util.List;
 public class WeeklyReportController {
 
     private final IWeeklyReportService weeklyReportService;
-
-    @Operation(summary = "添加周报表")
-    @PostMapping
-    public Long addWeeklyReport(@RequestBody AddWeeklyReportRequest request) {
-        return weeklyReportService.addWeeklyReport(request);
-    }
 
     @Operation(summary = "更新周报表")
     @PutMapping

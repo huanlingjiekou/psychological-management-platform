@@ -14,6 +14,7 @@ import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
 import com.psychological.pmpinformationmanagement.domain.dto.StudentExcelDTO;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.StudentUpdateRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentDetailVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
@@ -108,14 +109,29 @@ public class StudentController {
         return studentService.getStudentInfoByUserId(userId);
     }
 
+    @Operation(summary = "更新学生信息")
+    @PutMapping("/{studentNo}")
+    public StudentVO updateStudent(
+            @PathVariable("studentNo") String studentNo,
+            @RequestBody StudentUpdateRequest request) {
+        return studentService.updateStudent(studentNo, request);
+    }
+
+    @Operation(summary = "删除学生")
+    @DeleteMapping("/{studentNo}")
+    public void deleteStudent(@PathVariable("studentNo") String studentNo) {
+        studentService.deleteStudent(studentNo);
+    }
+
     @Operation(summary = "获取学生详情")
     @GetMapping("/info/detail/{studentNo}")
     public StudentDetailVO getStudentDetail(@PathVariable(value = "studentNo") String studentNo) {
         StudentDetailDTO currentStudentDetail = studentService.getCurrentStudentDetail(studentNo);
         StudentDetailVO studentDetailVO = BeanUtil.toBean(currentStudentDetail, StudentDetailVO.class);
 
-        // 如果是重点关注对象，获取附加信息
-        if (Boolean.TRUE.equals(currentStudentDetail.getIsKeyFocus())) {
+        // 如果是重点关注对象或有历史重点关注记录，获取附加信息
+        if (Boolean.TRUE.equals(currentStudentDetail.getIsKeyFocus())
+                || (currentStudentDetail.getIsHistoryKeyFocus() != null && currentStudentDetail.getIsHistoryKeyFocus() == 1)) {
             StudentInfoDTO studentInfoDTO = studentService.getStudentInfoDTO(studentNo);
             if (studentInfoDTO != null && studentInfoDTO.getId() != null) {
                 AdditionalInfoOfKeyFocusDTO keyFocusInfo = keyFocusRemoteService.getByStudentId(studentInfoDTO.getId());
