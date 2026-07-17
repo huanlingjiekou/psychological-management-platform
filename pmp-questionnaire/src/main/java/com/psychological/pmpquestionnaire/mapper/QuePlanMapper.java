@@ -31,4 +31,12 @@ public interface QuePlanMapper extends BaseMapper<QuePlan> {
      * 根据计划ID查询计划及关联模板信息
      */
     QuePlanWithTemplateDTO selectById(@Param("id") Long id);
+
+    /**
+     * 根据班级ID分页查询问卷计划（只查询发布到该班级的计划）
+     */
+    IPage<QuePlanWithTemplateDTO> selectPageByClassId(
+            Page<QuePlanWithTemplateDTO> page,
+            @Param("classId") Long classId,
+            @Param("templateName") String templateName);
 }

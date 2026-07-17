@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -34,4 +35,7 @@ public class QuePlanCreateRequest {
 
     @Schema(description = "状态 (0:未开始, 1:进行, 2:暂停, 3:结束)")
     private Integer queStatus;
+
+    @Schema(description = "班级ID列表")
+    private List<Long> classIds;
 }
