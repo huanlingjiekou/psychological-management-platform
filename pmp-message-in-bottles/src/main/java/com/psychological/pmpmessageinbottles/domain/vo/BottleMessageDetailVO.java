@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.psychological.common.web.annotation.LongToString;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,6 +17,7 @@ import java.util.List;
 public class BottleMessageDetailVO {
 
     @Schema(description = "漂流瓶ID")
+    @LongToString
     private Long id;
 
     @Schema(description = "内容")

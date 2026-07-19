@@ -10,6 +10,7 @@ import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpmessageinbottles.domain.po.BottleMessage;
 import com.psychological.pmpmessageinbottles.domain.po.BottleReply;
 import com.psychological.pmpmessageinbottles.domain.po.DiscussionArea;
+import com.psychological.pmpmessageinbottles.domain.po.DiscussionLast;
 import com.psychological.pmpmessageinbottles.domain.req.ThrowBottleRequest;
 import com.psychological.pmpmessageinbottles.domain.vo.BottleMessageDetailVO;
 import com.psychological.pmpmessageinbottles.domain.vo.BottleMessageHistoryVO;
@@ -22,6 +23,7 @@ import com.psychological.pmpmessageinbottles.mapper.BottleMessageMapper;
 import com.psychological.pmpmessageinbottles.service.IBottleMessageService;
 import com.psychological.pmpmessageinbottles.service.IBottleReplyService;
 import com.psychological.pmpmessageinbottles.service.IDiscussionAreaService;
+import com.psychological.pmpmessageinbottles.service.IDiscussionLastService;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -45,6 +49,7 @@ public class BottleMessageServiceImpl extends ServiceImpl<BottleMessageMapper, B
     private final BottleMessageProducer bottleMessageProducer;
     private final IBottleReplyService bottleReplyService;
     private final IDiscussionAreaService discussionAreaService;
+    private final IDiscussionLastService discussionLastService;
 
     @Override
     public BottleMessage throwBottle(ThrowBottleRequest request) {
@@ -215,18 +220,58 @@ public class BottleMessageServiceImpl extends ServiceImpl<BottleMessageMapper, B
 
     @Override
     public IPage<BottleMessageHistoryVO> getRepliedBottleHistory(Long userId, Long roleId, Page<BottleMessage> page) {
-        LambdaQueryWrapper<BottleMessage> wrapper = new LambdaQueryWrapper<>();
+        List<DiscussionArea> userDiscussions = discussionAreaService.list(
+                new LambdaQueryWrapper<DiscussionArea>()
+                        .eq(DiscussionArea::getUserId, userId)
+        );
 
-        if (RoleEnum.COUNSELOR.getValue().equals(roleId)) {
-            wrapper.eq(BottleMessage::getFinalInstructorId, userId);
-        } else if (RoleEnum.STUDENT.getValue().equals(roleId)) {
-            wrapper.eq(BottleMessage::getResponderCmId, userId);
+        if (userDiscussions.isEmpty()) {
+            return new Page<>(page.getCurrent(), page.getSize(), 0);
         }
 
-        wrapper.orderByDesc(BottleMessage::getUpdateTime);
-        IPage<BottleMessage> bottlePage = this.page(page, wrapper);
+        List<Long> bottleIds = userDiscussions.stream()
+                .map(DiscussionArea::getBottleId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
 
-        return bottlePage.convert(this::convertToHistoryVO);
+        Page<DiscussionLast> lastPage = new Page<>(page.getCurrent(), page.getSize());
+        LambdaQueryWrapper<DiscussionLast> lastWrapper = new LambdaQueryWrapper<>();
+        lastWrapper.in(DiscussionLast::getBottleId, bottleIds);
+        lastWrapper.orderByDesc(DiscussionLast::getUpdateTime);
+
+        IPage<DiscussionLast> discussionLastPage = discussionLastService.page(lastPage, lastWrapper);
+
+        if (discussionLastPage.getRecords().isEmpty()) {
+            return new Page<>(page.getCurrent(), page.getSize(), 0);
+        }
+
+        List<Long> sortedBottleIds = discussionLastPage.getRecords().stream()
+                .map(DiscussionLast::getBottleId)
+                .collect(Collectors.toList());
+
+        Map<Long, BottleMessage> bottleMap = this.listByIds(sortedBottleIds).stream()
+                .collect(Collectors.toMap(BottleMessage::getId, bottle -> bottle));
+
+        List<BottleMessageHistoryVO> voList = sortedBottleIds.stream()
+                .map(bottleId -> {
+                    BottleMessage bottle = bottleMap.get(bottleId);
+                    if (bottle == null) {
+                        return null;
+                    }
+                    return convertToHistoryVO(bottle);
+                })
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        Page<BottleMessageHistoryVO> resultPage = new Page<>(
+                discussionLastPage.getCurrent(),
+                discussionLastPage.getSize(),
+                discussionLastPage.getTotal()
+        );
+        resultPage.setRecords(voList);
+
+        return resultPage;
     }
 
     @Override

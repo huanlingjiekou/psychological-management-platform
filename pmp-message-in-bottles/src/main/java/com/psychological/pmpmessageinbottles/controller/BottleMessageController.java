@@ -55,20 +55,20 @@ public class BottleMessageController {
         return bottleMessageService.getBottleDetail(bottleId, userId, roleId);
     }
 
-    @Operation(summary = "查询我回复过的漂流瓶（分页）")
-    @GetMapping("/replied")
-    public IPage<BottleMessageHistoryVO> getRepliedBottleHistory(
-            @RequestParam(defaultValue = "1") Integer pageNum,
-            @RequestParam(defaultValue = "10") Integer pageSize) {
-        Long userId = UserContext.getUserId();
-        Long roleId = UserContext.getRoleId();
-        if (userId == null) {
-            throw new RuntimeException("获取当前用户信息失败");
-        }
+    // @Operation(summary = "查询我回复过的漂流瓶（分页）")
+    // @GetMapping("/replied")
+    // public IPage<BottleMessageHistoryVO> getRepliedBottleHistory(
+    //         @RequestParam(defaultValue = "1") Integer pageNum,
+    //         @RequestParam(defaultValue = "10") Integer pageSize) {
+    //     Long userId = UserContext.getUserId();
+    //     Long roleId = UserContext.getRoleId();
+    //     if (userId == null) {
+    //         throw new RuntimeException("获取当前用户信息失败");
+    //     }
 
-        Page<BottleMessage> page = new Page<>(pageNum, pageSize);
-        return bottleMessageService.getRepliedBottleHistory(userId, roleId, page);
-    }
+    //     Page<BottleMessage> page = new Page<>(pageNum, pageSize);
+    //     return bottleMessageService.getRepliedBottleHistory(userId, roleId, page);
+    // }
 
     @Operation(summary = "通过班级ID查询漂流瓶（分页）")
     @GetMapping("/class/{classId}")
