@@ -40,6 +40,7 @@ public class CommitteeMemberConfigServiceImpl extends ServiceImpl<CommitteeMembe
         }
 
         StudentInfoDTO studentInfo = studentRemoteService.getStudentInfoDTO(studentNo);
+
         if (studentInfo == null || studentInfo.getUserId() == null) {
             throw new RuntimeException("未找到学号为 " + studentNo + " 的学生信息");
         }
@@ -62,7 +63,7 @@ public class CommitteeMemberConfigServiceImpl extends ServiceImpl<CommitteeMembe
 
         CommitteeMemberConfig config = new CommitteeMemberConfig();
         config.setUserId(userId);
-        config.setTargetClassCode(studentInfo.getClassName());
+        config.setTargetClassCode(studentInfo.getClassId());
         config.setStatus(1);
         config.setJoinTime(now);
         config.setCreateTime(now);
@@ -120,12 +121,12 @@ public class CommitteeMemberConfigServiceImpl extends ServiceImpl<CommitteeMembe
         }
 
         // 校验锁（期限内）：必须持有漂流瓶锁
-        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + bottleId;
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
         String lockValue = redisTemplate.opsForValue().get(lockKey);
         if (lockValue == null) {
             throw new RuntimeException("漂流瓶已超时或已释放，无法转交");
         }
-        if (!lockValue.equals(String.valueOf(userId))) {
+        if (!lockValue.equals(String.valueOf(bottleId))) {
             throw new RuntimeException("该漂流瓶不属于当前用户，无法转交");
         }
 

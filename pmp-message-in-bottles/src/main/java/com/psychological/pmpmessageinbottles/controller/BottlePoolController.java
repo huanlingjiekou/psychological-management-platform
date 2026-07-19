@@ -20,18 +20,8 @@ public class BottlePoolController {
     private final IBottlePoolService bottlePoolService;
     private final StudentRemoteService studentRemoteService;
 
-    @Operation(summary = "获取当前用户已抽取的漂流瓶（未过期则直接返回）")
-    @GetMapping("/current")
-    public BottleMessageVO currentBottle() {
-        Long userId = UserContext.getUserId();
-        if (userId == null) {
-            throw new RuntimeException("获取当前用户信息失败");
-        }
-        return bottlePoolService.getCurrentDrawnBottle(userId);
-    }
-
-    @Operation(summary = "获取漂流瓶")
-    @PostMapping("/draw")
+    @Operation(summary = "获取漂流瓶（已有未过期的则直接返回）")
+    @GetMapping("/draw")
     public BottleMessageVO drawBottle() {
         Long roleId = UserContext.getRoleId();
         Long userId = UserContext.getUserId();
@@ -52,6 +42,11 @@ public class BottlePoolController {
             if (currentStudent == null || currentStudent.getStudentNo() == null) {
                 throw new RuntimeException("获取当前学生信息失败");
             }
+        }
+
+        BottleMessageVO existing = bottlePoolService.getCurrentDrawnBottle(userId);
+        if (existing != null) {
+            return existing;
         }
 
         return bottlePoolService.drawBottle(userId, roleId);
