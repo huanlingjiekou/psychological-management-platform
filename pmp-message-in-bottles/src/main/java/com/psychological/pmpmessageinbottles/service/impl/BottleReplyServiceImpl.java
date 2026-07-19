@@ -35,14 +35,14 @@ public class BottleReplyServiceImpl extends ServiceImpl<BottleReplyMapper, Bottl
     @Override
     public BottleReply submitReply(BottleReplyRequest request, Long userId, Long roleId) {
         Long bottleId = request.getBottleId();
-        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + bottleId;
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
         String lockValue = redisTemplate.opsForValue().get(lockKey);
 
         if (lockValue == null) {
             throw new RuntimeException("漂流瓶已超时或已被其他人获取，请重新抽取");
         }
 
-        if (!lockValue.equals(String.valueOf(userId))) {
+        if (!lockValue.equals(String.valueOf(bottleId))) {
             throw new RuntimeException("该漂流瓶不属于当前用户，无法回答");
         }
 

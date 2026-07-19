@@ -97,7 +97,7 @@ public class InstructorServiceImpl extends ServiceImpl<InstructorMapper, Instruc
 
     public InstructorVO convertToVO(Instructor po, Map<Long, UserInfoDTO> userInfoMap) {
         InstructorVO vo = new InstructorVO();
-        vo.setUserId(po.getUserId());
+
         vo.setCreateTime(po.getCreateTime());
 
         // 从远程服务获取用户信息填充

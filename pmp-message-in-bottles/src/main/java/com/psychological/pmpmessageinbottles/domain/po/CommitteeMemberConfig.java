@@ -35,8 +35,8 @@ public class CommitteeMemberConfig implements Serializable {
     @Schema(description = "心理委员对应用户id")
     private Long userId;
 
-    @Schema(description = "负责管理的班级代码/ID")
-    private String targetClassCode;
+    @Schema(description = "负责管理的班级ID")
+    private Long targetClassCode;
 
 
     @Schema(description = "状态：1-在职, 0-离职/撤销")

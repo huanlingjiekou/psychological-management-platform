@@ -12,6 +12,7 @@ import com.psychological.pmpmessageinbottles.mapper.BottleMessageMapper;
 import com.psychological.pmpmessageinbottles.mapper.BottleReplyMapper;
 import com.psychological.pmpmessageinbottles.mapper.DiscussionAreaMapper;
 import com.psychological.pmpmessageinbottles.service.IDiscussionAreaService;
+import com.psychological.pmpmessageinbottles.service.IDiscussionLastService;
 import com.psychological.pmpmessageinbottles.service.ICommitteeMemberConfigService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class DiscussionAreaServiceImpl extends ServiceImpl<DiscussionAreaMapper,
     private final BottleMessageMapper bottleMessageMapper;
     private final BottleReplyMapper bottleReplyMapper;
     private final ICommitteeMemberConfigService committeeMemberConfigService;
+    private final IDiscussionLastService discussionLastService;
 
     @Override
     public DiscussionArea submitDiscussion(DiscussionRequest request, Long userId, Long roleId) {
@@ -57,6 +59,8 @@ public class DiscussionAreaServiceImpl extends ServiceImpl<DiscussionAreaMapper,
 
         this.save(discussion);
         log.info("用户{}在交流区发送消息，瓶子ID={}, 角色={}", userId, bottleId, respondentRole);
+
+        discussionLastService.updateLastReply(bottleId, discussion.getId());
 
         return discussion;
     }

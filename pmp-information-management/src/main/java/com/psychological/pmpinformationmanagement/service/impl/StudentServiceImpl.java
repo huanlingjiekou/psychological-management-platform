@@ -489,6 +489,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         
         StudentInfoDTO dto = new StudentInfoDTO();
         dto.setId(student.getId());
+        dto.setUserId(userInfo.getId());
         dto.setStudentNo(userInfo.getAccount());
         dto.setStudentName(userInfo.getRealName());
         dto.setGender(userInfo.getGender() != null ? userInfo.getGender().getValue() : null);
@@ -581,7 +582,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     private StudentVO convertToVO(Student po, Map<Long, UserInfoDTO> userInfoMap) {
         StudentVO vo = new StudentVO();
-        vo.setUserId(po.getUserId());
+
         vo.setClassId(po.getClassId() != null ? String.valueOf(po.getClassId()) : null);
         vo.setIsKeyFocus(po.getIsKeyFocus());
         vo.setCreateTime(po.getCreateTime());
