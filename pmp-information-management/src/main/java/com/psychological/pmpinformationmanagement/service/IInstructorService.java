@@ -3,6 +3,7 @@ package com.psychological.pmpinformationmanagement.service;
 import com.psychological.pmpinformationmanagement.domain.po.Instructor;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.psychological.pmpinformationmanagement.domain.req.InstructorRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.InstructorUpdateRequest;
 import com.psychological.common.api.dto.InstructorInfoDTO;
 import com.psychological.pmpinformationmanagement.domain.vo.InstructorVO;
 
@@ -31,4 +32,17 @@ public interface IInstructorService extends IService<Instructor> {
     InstructorVO convertToVO(Instructor po, Map<Long, UserInfoDTO> userInfoMap);
 
     Map<Long, UserInfoDTO> batchGetUserInfo(List<Long> userIds);
+
+    /**
+     * 删除辅导员
+     * @param instructorNo 辅导员编号
+     */
+    void deleteInstructor(String instructorNo);
+
+    /**
+     * 更新辅导员信息（user表字段）
+     * @param instructorNo 辅导员编号
+     * @param request 更新请求
+     */
+    void updateInstructor(String instructorNo, InstructorUpdateRequest request);
 }

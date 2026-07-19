@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,10 +15,11 @@ import lombok.NoArgsConstructor;
 public class BottleFollowUpRequest {
 
     @NotNull(message = "漂流瓶ID不能为空")
-    @Schema(description = "漂流瓶ID", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "关联瓶子ID")
     private Long bottleId;
 
-    @NotBlank(message = "追问内容不能为空")
-    @Schema(description = "追问内容", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "追问内容不能为空")
+    @Size(max = 2000, message = "追问内容不能超过2000个字符")
+    @Schema(description = "追问的具体内容")
     private String replyContent;
 }

@@ -8,10 +8,13 @@ import com.psychological.common.api.dto.StudentInfoDTO;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.feign.KeyFocusRemoteService;
 import com.psychological.common.api.feign.UserRemoteService;
+import com.psychological.common.excel.ExcelUtils;
 import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
+import com.psychological.pmpinformationmanagement.domain.dto.StudentExcelDTO;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.StudentUpdateRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentDetailVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
@@ -24,7 +27,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -104,14 +109,29 @@ public class StudentController {
         return studentService.getStudentInfoByUserId(userId);
     }
 
+    @Operation(summary = "更新学生信息")
+    @PutMapping("/{studentNo}")
+    public StudentVO updateStudent(
+            @PathVariable("studentNo") String studentNo,
+            @RequestBody StudentUpdateRequest request) {
+        return studentService.updateStudent(studentNo, request);
+    }
+
+    @Operation(summary = "删除学生")
+    @DeleteMapping("/{studentNo}")
+    public void deleteStudent(@PathVariable("studentNo") String studentNo) {
+        studentService.deleteStudent(studentNo);
+    }
+
     @Operation(summary = "获取学生详情")
     @GetMapping("/info/detail/{studentNo}")
     public StudentDetailVO getStudentDetail(@PathVariable(value = "studentNo") String studentNo) {
         StudentDetailDTO currentStudentDetail = studentService.getCurrentStudentDetail(studentNo);
         StudentDetailVO studentDetailVO = BeanUtil.toBean(currentStudentDetail, StudentDetailVO.class);
 
-        // 如果是重点关注对象，获取附加信息
-        if (Boolean.TRUE.equals(currentStudentDetail.getIsKeyFocus())) {
+        // 如果是重点关注对象或有历史重点关注记录，获取附加信息
+        if (Boolean.TRUE.equals(currentStudentDetail.getIsKeyFocus())
+                || (currentStudentDetail.getIsHistoryKeyFocus() != null && currentStudentDetail.getIsHistoryKeyFocus() == 1)) {
             StudentInfoDTO studentInfoDTO = studentService.getStudentInfoDTO(studentNo);
             if (studentInfoDTO != null && studentInfoDTO.getId() != null) {
                 AdditionalInfoOfKeyFocusDTO keyFocusInfo = keyFocusRemoteService.getByStudentId(studentInfoDTO.getId());
@@ -138,5 +158,33 @@ public class StudentController {
     @PostMapping("/key-focus/history")
     public void updateKeyFocusWithHistory(@RequestBody KeyFocusRequest request) {
         studentService.updateKeyFocusWithHistory(request.getStudentNo(), request.getIsKeyFocus());
+    }
+
+    @Operation(summary = "导入学生Excel（解析预览）")
+    @PostMapping("/import/preview")
+    public List<StudentExcelDTO> importStudentPreview(@RequestParam("file") MultipartFile file) throws IOException {
+        return ExcelUtils.read(file, StudentExcelDTO.class);
+    }
+
+    @Operation(summary = "确认导入学生数据")
+    @PostMapping("/import/confirm")
+    public List<Long> importStudents(@RequestBody List<StudentRegisterRequest> requestList) {
+        List<UserRegisterDTO> userDTOList = requestList.stream()
+                .map(req -> {
+                    UserRegisterDTO dto = new UserRegisterDTO();
+                    dto.setAccount(req.getStudentNo());
+                    dto.setPassword(req.getPassword());
+                    dto.setRealName(req.getStudentName());
+                    dto.setGender(req.getGender());
+                    dto.setPhoneNumber(req.getPhoneNumber());
+                    return dto;
+                })
+                .toList();
+
+        List<Long> userIds = userRemoteService.registerUsers(userDTOList, RoleEnum.STUDENT);
+
+        studentService.registerStudents(requestList, userIds);
+
+        return userIds;
     }
 }

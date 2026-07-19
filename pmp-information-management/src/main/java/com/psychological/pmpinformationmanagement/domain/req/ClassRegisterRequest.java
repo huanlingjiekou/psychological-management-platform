@@ -10,9 +10,9 @@ public class ClassRegisterRequest {
     @Schema(description = "班级名称", requiredMode = Schema.RequiredMode.REQUIRED)
     private String className;
 
-    @Schema(description = "班级编号", requiredMode = Schema.RequiredMode.REQUIRED)
-    private String classNumber;
-
     @Schema(description = "辅导员编号")
     private String instructorNo;
+
+    @Schema(description = "状态 (0:正常, 1:解散, 2:毕业)")
+    private Integer classStatus;
 }

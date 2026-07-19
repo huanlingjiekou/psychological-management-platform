@@ -6,6 +6,7 @@ import com.psychological.pmpinformationmanagement.domain.dto.StudentDetailDTO;
 import com.psychological.pmpinformationmanagement.domain.po.Student;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.StudentUpdateRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterWeekOptionVO;
@@ -60,4 +61,18 @@ public interface IStudentService extends IService<Student> {
      * @return 学期列表包装VO
      */
     SemesterListVO getFutureSemestersByStudentNo(String studentNo);
+
+    /**
+     * 更新学生信息（仅本微服务字段）
+     * @param studentNo 学号
+     * @param request 更新请求
+     * @return 更新后的学生VO
+     */
+    StudentVO updateStudent(String studentNo, StudentUpdateRequest request);
+
+    /**
+     * 删除学生
+     * @param studentNo 学号
+     */
+    void deleteStudent(String studentNo);
 }
