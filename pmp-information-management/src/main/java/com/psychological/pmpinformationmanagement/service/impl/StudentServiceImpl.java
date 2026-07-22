@@ -33,6 +33,8 @@ import com.psychological.pmpinformationmanagement.mapper.SemesterMapper;
 import com.psychological.pmpinformationmanagement.mapper.StudentMapper;
 import com.psychological.pmpinformationmanagement.service.IStudentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +57,7 @@ import java.util.ArrayList;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> implements IStudentService {
 
     private final UserRemoteService userRemoteService;
@@ -324,11 +327,16 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public StudentDetailDTO getCurrentStudentDetail(String studentNo) {
+        if (studentNo == null || studentNo.trim().isEmpty()) {
+            return null;
+        }
+        
         UserInfoDTO userInfo = null;
         try {
             userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            log.error("根据学号查询用户信息失败, studentNo={}", studentNo, e);
+            
         }
         
         Student student = null;
@@ -337,6 +345,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         }
         
         if (student == null) {
+            log.warn("未找到学生记录, studentNo={}, userInfo={}", studentNo, userInfo);
             return null;
         }
 
@@ -474,10 +483,11 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         try {
             userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 忽略
+            log.error("根据学号查询用户信息失败, studentNo={}", studentNo, e);
         }
         
         if (userInfo == null) {
+            log.warn("未找到用户信息, studentNo={}", studentNo);
             return null;
         }
         

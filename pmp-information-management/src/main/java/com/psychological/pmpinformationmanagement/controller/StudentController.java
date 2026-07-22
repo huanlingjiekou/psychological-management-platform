@@ -127,6 +127,12 @@ public class StudentController {
     @GetMapping("/info/detail/{studentNo}")
     public StudentDetailVO getStudentDetail(@PathVariable(value = "studentNo") String studentNo) {
         StudentDetailDTO currentStudentDetail = studentService.getCurrentStudentDetail(studentNo);
+        
+        // 如果查询不到学生信息，返回空VO
+        if (currentStudentDetail == null) {
+            return new StudentDetailVO();
+        }
+        
         StudentDetailVO studentDetailVO = BeanUtil.toBean(currentStudentDetail, StudentDetailVO.class);
 
         // 如果是重点关注对象或有历史重点关注记录，获取附加信息
