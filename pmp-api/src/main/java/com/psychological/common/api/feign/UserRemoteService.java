@@ -27,7 +27,7 @@ public interface UserRemoteService {
     @PostMapping("/info/batch")
     List<UserInfoDTO> getUsersByIds(@RequestBody List<Long> ids);
 
-    @GetMapping("/info/account/{account}")
+    @GetMapping("/account/{account}")
     UserInfoDTO getUserByAccount(@PathVariable("account") String account);
 }
 

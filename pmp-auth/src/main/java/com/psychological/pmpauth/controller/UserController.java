@@ -61,7 +61,7 @@ public class UserController {
     }
 
     @Operation(summary = "根据账号获取用户信息")
-    @GetMapping("/info/account/{account}")
+    @GetMapping("/account/{account}")
     public UserInfoDTO getUserByAccount(@PathVariable("account") String account) {
         return userService.getUserInfoDTOByAccount(account);
     }
