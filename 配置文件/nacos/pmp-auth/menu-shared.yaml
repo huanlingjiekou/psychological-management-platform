@@ -1,0 +1,121 @@
+menu:
+  school-admin:
+    - id: "1"
+      name: "首页"
+      path: "/home"
+      icon: "Home"
+      type: 1
+    - id: "2"
+      name: "班级管理"
+      path: ""
+      icon: "Class"
+      type: 1
+      children:
+        - id: "2-1"
+          name: "我管理的班级"
+          path: "/class-manage"
+          icon: "ClassManage"
+          type: 2
+        - id: "2-2"
+          name: "重点关注名单"
+          path: "/focus-list"
+          icon: "FocusList"
+          type: 2
+    - id: "3"
+      name: "校数据"
+      path: ""
+      icon: "School"
+      type: 1
+      children:
+        - id: "3-1"
+          name: "全校班级管理"
+          path: "/school-class-manage"
+          icon: "SchoolClassManage"
+          type: 2
+        - id: "3-2"
+          name: "全校辅导员管理"
+          path: "/school-counselor-manage"
+          icon: "SchoolCounselorManage"
+          type: 2
+        - id: "3-3"
+          name: "全校学生管理"
+          path: "/school-student-manage"
+          icon: "SchoolStudentManage"
+          type: 2
+    - id: "4"
+      name: "心理问卷"
+      path: ""
+      icon: "Questionnaire"
+      type: 1
+      children:
+        - id: "4-1"
+          name: "问卷模板制作处"
+          path: "/questionnaire-template"
+          icon: "QuestionnaireTemplate"
+          type: 2
+        - id: "4-2"
+          name: "问卷计划发布处"
+          path: "/questionnaire-plan"
+          icon: "QuestionnairePlan"
+          type: 2
+    - id: "5"
+      name: "用户管理"
+      path: "/user-manage"
+      icon: "UserManage"
+      type: 1
+    - id: "6"
+      name: "系统设置"
+      path: "/system-setting"
+      icon: "SystemSetting"
+      type: 1
+
+  counselor:
+    - id: "1"
+      name: "首页"
+      path: "/home"
+      icon: "Home"
+      type: 1
+    - id: "2"
+      name: "班级管理"
+      path: ""
+      icon: "Class"
+      type: 1
+      children:
+        - id: "2-1"
+          name: "我管理的班级"
+          path: "/class-manage"
+          icon: "ClassManage"
+          type: 2
+        - id: "2-2"
+          name: "重点关注名单"
+          path: "/focus-list"
+          icon: "FocusList"
+          type: 2
+    - id: "3"
+      name: "漂流瓶海岸"
+      path: "/bottle-coast"
+      icon: "MessageInBottles"
+      type: 1
+
+  student:
+    - id: "1"
+      name: "首页"
+      path: "/home"
+      icon: "Home"
+      type: 1
+    - id: "2"
+      name: "心理问卷"
+      path: ""
+      icon: "Questionnaire"
+      type: 1
+      children:
+        - id: "2-1"
+          name: "问卷在线填报"
+          path: "/questionnaire-fill"
+          icon: "QuestionnaireFill"
+          type: 2
+    - id: "3"
+      name: "漂流瓶海岸"
+      path: "/bottle-coast"
+      icon: "MessageInBottles"
+      type: 1

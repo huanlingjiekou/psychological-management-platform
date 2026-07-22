@@ -1,0 +1,31 @@
+# Elasticsearch 共享配置
+# 所有需要连接 Elasticsearch 的服务统一引用此配置文件
+
+spring:
+  data:
+    elasticsearch:
+      repositories:
+        enabled: true
+        create-index: true
+      cluster-name: elasticsearch
+      properties:
+        http:
+          host: ${ELASTICSEARCH_HOST:localhost}
+          port: ${ELASTICSEARCH_PORT:9200}
+        transport:
+          tcp:
+            connect_timeout: 10s
+        security:
+          username: ${ELASTICSEARCH_USERNAME:elastic}
+          password: ${ELASTICSEARCH_PASSWORD:changeme}
+        client:
+          max-connections: 100
+          max-connections-per-route: 50
+          connect-timeout: 10000
+          socket-timeout: 60000
+
+  elasticsearch:
+    rest:
+      uris: http://${ELASTICSEARCH_HOST:localhost}:${ELASTICSEARCH_PORT:9200}
+      username: ${ELASTICSEARCH_USERNAME:elastic}
+      password: ${ELASTICSEARCH_PASSWORD:changeme}

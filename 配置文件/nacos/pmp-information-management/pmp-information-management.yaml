@@ -1,0 +1,14 @@
+# 信息管理服务配置
+server:
+  port: 8002
+
+# 请将以下占位符替换为实际的数据库和Redis配置
+DATABASE_HOST: <你的数据库服务器地址>
+DATABASE_PORT: 3306
+DATABASE_NAME: pmp_information_management
+DATABASE_USERNAME: <你的数据库用户名>
+DATABASE_PASSWORD: <你的数据库密码>
+REDIS_HOST: <你的Redis服务器地址>
+REDIS_PORT: 6379
+REDIS_PASSWORD: <你的Redis密码>
+REDIS_DATABASE: 0

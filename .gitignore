@@ -61,12 +61,10 @@ script/
 k8s/
 
 # Nacos 配置文件（包含敏感信息）
-nacos/
+/nacos/
+# 排除源代码中的 nacos 配置文件
+**/src/main/resources/nacos/
 
-# SQL 脚本（包含测试数据）
-*.sql
-sql/
-sqlscript*
 
 # Docker 相关（包含敏感信息）
 docker-compose*.yml
@@ -74,4 +72,20 @@ docker-compose*.yaml
 Dockerfile
 *.dockerfile
 
-# 敏感文件特定目录（仅忽略敏感配置）
+# =============================================
+# 允许特定文件和目录提交到版本控制
+# =============================================
+
+# 允许配置文件目录（已清洗敏感数据）
+!配置文件/
+
+# 允许所有服务的 Docker 相关文件（已清洗敏感数据）
+!**/docker-compose.yml
+!**/docker-compose.yaml
+!**/Dockerfile
+
+# 允许所有服务的应用配置文件（使用环境变量占位符，无敏感数据）
+!**/src/main/resources/application.yml
+
+# 允许所有服务的日志配置文件（无敏感数据）
+!**/src/main/resources/logback-spring.xml

@@ -1,0 +1,13 @@
+# 日志配置
+logging:
+  level:
+    root: info
+    com.psychological: debug
+  pattern:
+    # SkyWalking TraceID 变量：%tid（需要 apm-toolkit-logback-1.x）
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%tid] %-5level %logger{36} - %msg%n'
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%tid] %-5level %logger{36} - %msg%n'
+  file:
+    name: logs/${spring.application.name}.log
+    max-size: 10MB
+    max-history: 30
