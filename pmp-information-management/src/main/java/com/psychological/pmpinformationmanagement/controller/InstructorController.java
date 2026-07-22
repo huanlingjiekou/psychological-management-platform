@@ -5,18 +5,23 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.psychological.common.api.dto.UserRegisterDTO;
 import com.psychological.common.api.feign.UserRemoteService;
+import com.psychological.common.excel.ExcelUtils;
 import com.psychological.common.web.annotation.RequireRole;
 import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.common.web.util.UserContext;
+import com.psychological.pmpinformationmanagement.domain.dto.InstructorExcelDTO;
 import com.psychological.pmpinformationmanagement.domain.po.Instructor;
 import com.psychological.pmpinformationmanagement.domain.req.InstructorRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.InstructorUpdateRequest;
 import com.psychological.pmpinformationmanagement.domain.vo.InstructorVO;
 import com.psychological.pmpinformationmanagement.service.IInstructorService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -45,7 +50,6 @@ public class InstructorController {
                     dto.setPassword(req.getPassword());
                     dto.setRealName(req.getInstructorName());
                     dto.setGender(req.getGender());
-                    dto.setEmployeeId(req.getInstructorNo());
                     dto.setPhoneNumber(req.getPhoneNumber());
                     return dto;
                 })
@@ -102,5 +106,52 @@ public class InstructorController {
         }
         
         return voPage;
+    }
+
+    @Operation(summary = "导入辅导员Excel（解析预览）")
+    @PostMapping("/import/preview")
+    public List<InstructorExcelDTO> importInstructorPreview(@RequestParam("file") MultipartFile file) throws IOException {
+        return ExcelUtils.read(file, InstructorExcelDTO.class);
+    }
+
+    @Operation(summary = "删除辅导员")
+    @DeleteMapping("/{instructorNo}")
+    public void deleteInstructor(@PathVariable("instructorNo") String instructorNo) {
+        instructorService.deleteInstructor(instructorNo);
+    }
+
+    @Operation(summary = "更新辅导员信息")
+    @PutMapping("/{instructorNo}")
+    public void updateInstructor(
+            @PathVariable("instructorNo") String instructorNo,
+            @RequestBody InstructorUpdateRequest request) {
+        instructorService.updateInstructor(instructorNo, request);
+    }
+
+    @Operation(summary = "确认导入辅导员数据")
+    @PostMapping("/import/confirm")
+    public List<Long> importInstructors(@RequestBody List<InstructorRegisterRequest> requestList) {
+        requestList.forEach(req -> {
+            String instructorNo = instructorService.generateInstructorNumber();
+            req.setInstructorNo(instructorNo);
+        });
+
+        List<UserRegisterDTO> userDTOList = requestList.stream()
+                .map(req -> {
+                    UserRegisterDTO dto = new UserRegisterDTO();
+                    dto.setAccount(req.getInstructorNo());
+                    dto.setPassword(req.getPassword());
+                    dto.setRealName(req.getInstructorName());
+                    dto.setGender(req.getGender());
+                    dto.setPhoneNumber(req.getPhoneNumber());
+                    return dto;
+                })
+                .toList();
+
+        List<Long> userIds = userRemoteService.registerUsers(userDTOList, RoleEnum.COUNSELOR);
+
+        instructorService.registerCounselors(requestList, userIds);
+
+        return userIds;
     }
 }

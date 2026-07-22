@@ -4,7 +4,11 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.psychological.common.api.dto.AddKeyFocusDTO;
+import com.psychological.common.api.dto.AdditionalInfoOfKeyFocusDTO;
+import com.psychological.common.api.dto.UpdateKeyFocusInfoDTO;
 import com.psychological.common.api.dto.UserInfoDTO;
+import com.psychological.common.api.feign.KeyFocusRemoteService;
 import com.psychological.common.api.feign.UserRemoteService;
 
 import com.psychological.common.core.exception.UnauthorizedException;
@@ -17,6 +21,7 @@ import com.psychological.pmpinformationmanagement.domain.po.Instructor;
 import com.psychological.pmpinformationmanagement.domain.po.Semester;
 import com.psychological.pmpinformationmanagement.domain.po.Student;
 import com.psychological.pmpinformationmanagement.domain.req.StudentRegisterRequest;
+import com.psychological.pmpinformationmanagement.domain.req.StudentUpdateRequest;
 import com.psychological.common.api.dto.StudentInfoDTO;
 import com.psychological.pmpinformationmanagement.domain.vo.StudentVO;
 import com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO;
@@ -28,6 +33,8 @@ import com.psychological.pmpinformationmanagement.mapper.SemesterMapper;
 import com.psychological.pmpinformationmanagement.mapper.StudentMapper;
 import com.psychological.pmpinformationmanagement.service.IStudentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,9 +57,11 @@ import java.util.ArrayList;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> implements IStudentService {
 
     private final UserRemoteService userRemoteService;
+    private final KeyFocusRemoteService keyFocusRemoteService;
     private final ClassMapper classMapper;
     private final InstructorMapper instructorMapper;
     private final SemesterMapper semesterMapper;
@@ -76,18 +85,8 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
             }
         }
 
-        Map<LocalDate, Long> enrollmentTimeToSemesterIdMap = new HashMap<>();
-        List<LocalDate> enrollmentDates = requestList.stream()
-                .map(StudentRegisterRequest::getEnrollmentTime)
-                .filter(dt -> dt != null)
-                .toList();
-        
-        if (!enrollmentDates.isEmpty()) {
-            List<Semester> semesters = semesterMapper.selectList(null);
-            for (Semester semester : semesters) {
-                enrollmentTimeToSemesterIdMap.put(semester.getStartTime(), semester.getId());
-            }
-        }
+        // 查询所有学期，用于匹配入学时间
+        List<Semester> allSemesters = semesterMapper.selectList(null);
 
         List<Student> students = new ArrayList<>();
         for (int i = 0; i < requestList.size(); i++) {
@@ -97,8 +96,38 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
             Student student = new Student();
             student.setUserId(userId);
             student.setClassId(classNumberToIdMap.get(req.getClassNumber()));
-            student.setSemesterId(enrollmentTimeToSemesterIdMap.get(req.getEnrollmentTime()));
             student.setIsKeyFocus(false);
+
+            // 解析入学时间并匹配学期
+            if (req.getEnrollmentTime() != null && !req.getEnrollmentTime().isEmpty()) {
+                try {
+                    LocalDate enrollmentDate = LocalDate.parse(req.getEnrollmentTime().trim());
+                    // 查找入学日期所在学期（startTime <= enrollmentDate <= endTime）
+                    Long matchedSemesterId = null;
+                    for (Semester semester : allSemesters) {
+                        if (semester.getStartTime() != null && semester.getEndTime() != null
+                                && !enrollmentDate.isBefore(semester.getStartTime())
+                                && !enrollmentDate.isAfter(semester.getEndTime())) {
+                            matchedSemesterId = semester.getId();
+                            break;
+                        }
+                    }
+                    // 如果没找到包含该日期的学期，退而求其次找开始时间最接近的
+                    if (matchedSemesterId == null) {
+                        for (Semester semester : allSemesters) {
+                            if (semester.getStartTime() != null
+                                    && semester.getStartTime().getYear() == enrollmentDate.getYear()) {
+                                matchedSemesterId = semester.getId();
+                                break;
+                            }
+                        }
+                    }
+                    student.setSemesterId(matchedSemesterId);
+                } catch (Exception e) {
+                    // 日期解析失败，semesterId 留空
+                }
+            }
+
             students.add(student);
         }
 
@@ -251,7 +280,6 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
         StudentInfoDTO dto = new StudentInfoDTO();
         dto.setId(student.getId());
-        dto.setUserId(student.getUserId());
         dto.setClassId(student.getClassId());
         dto.setIsKeyFocus(student.getIsKeyFocus());
         dto.setCreateTime(student.getCreateTime());
@@ -299,25 +327,32 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     @Override
     public StudentDetailDTO getCurrentStudentDetail(String studentNo) {
+        if (studentNo == null || studentNo.trim().isEmpty()) {
+            return null;
+        }
+
         UserInfoDTO userInfo = null;
         try {
             userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 远程服务调用失败，优雅降级
-        }
-        if (userInfo == null) {
-            return null;
-        }
+            log.error("根据学号查询用户信息失败, studentNo={}", studentNo, e);
 
-        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
+        }
+        
+        Student student = null;
+        if (userInfo != null) {
+            student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
+        }
         
         if (student == null) {
+            log.warn("未找到学生记录, studentNo={}, userInfo={}", studentNo, userInfo);
             return null;
         }
 
         StudentDetailDTO dto = new StudentDetailDTO();
         dto.setUserId(student.getUserId());
         dto.setIsKeyFocus(student.getIsKeyFocus());
+        dto.setIsHistoryKeyFocus(student.getIsHistoryKeyFocus());
         dto.setCreateTime(student.getCreateTime());
 
         // 从远程服务获取用户信息填充
@@ -355,7 +390,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         try {
             userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 远程服务调用失败，优雅降级
+            // 忽略
         }
         
         Student student = null;
@@ -448,42 +483,25 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         try {
             userInfo = userRemoteService.getUserByAccount(studentNo);
         } catch (Exception e) {
-            // 远程服务调用失败，优雅降级
+            log.error("根据学号查询用户信息失败, studentNo={}", studentNo, e);
         }
         if (userInfo == null) {
+            log.warn("未找到用户信息, studentNo={}", studentNo);
             return null;
         }
         
-        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
+        Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).select(Student::getId).one();
         if (student == null) {
             return null;
         }
         
         StudentInfoDTO dto = new StudentInfoDTO();
         dto.setId(student.getId());
-        dto.setUserId(student.getUserId());
+        dto.setUserId(userInfo.getId());
         dto.setStudentNo(userInfo.getAccount());
         dto.setStudentName(userInfo.getRealName());
         dto.setGender(userInfo.getGender() != null ? userInfo.getGender().getValue() : null);
         dto.setPhoneNumber(userInfo.getPhoneNumber());
-        dto.setClassId(student.getClassId());
-        dto.setIsKeyFocus(student.getIsKeyFocus());
-        dto.setCreateTime(student.getCreateTime());
-        
-        if (student.getSemesterId() != null) {
-            Semester semester = semesterMapper.selectById(student.getSemesterId());
-            if (semester != null) {
-                dto.setEnrollmentTime(semester.getStartTime());
-            }
-        }
-        
-        if (student.getClassId() != null) {
-            com.psychological.pmpinformationmanagement.domain.po.Class clazz = classMapper.selectById(student.getClassId());
-            if (clazz != null) {
-                dto.setClassName(clazz.getClassName());
-            }
-        }
-        
         return dto;
     }
 
@@ -519,13 +537,50 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         }
         
         Student student = lambdaQuery().eq(Student::getUserId, userInfo.getId()).one();
-        if (student != null) {
-            // 更新当前重点关注状态
-            student.setIsKeyFocus(isKeyFocus);
-            // 无条件设置历史重点关注记录为true
-            student.setIsHistoryKeyFocus(1);
-            updateById(student);
+        if (student == null) {
+            return;
         }
+
+        // 更新当前重点关注状态
+        student.setIsKeyFocus(isKeyFocus);
+        // 无条件设置历史重点关注记录为true
+        student.setIsHistoryKeyFocus(1);
+        updateById(student);
+
+        // 设置为重点关注时，需要同步远程的 AdditionalInfoOfKeyFocus 记录
+        if (Boolean.TRUE.equals(isKeyFocus)) {
+            AdditionalInfoOfKeyFocusDTO existing = null;
+            try {
+                existing = keyFocusRemoteService.getByStudentId(student.getId());
+            } catch (Exception e) {
+                // 查询失败，忽略
+            }
+
+            if (existing == null) {
+                // 没有记录，调用添加方法
+                AddKeyFocusDTO addDTO = new AddKeyFocusDTO();
+                addDTO.setStudentId(student.getId());
+                addDTO.setDescription("");
+                try {
+                    keyFocusRemoteService.addKeyFocus(addDTO);
+                } catch (Exception e) {
+                    // 远程调用失败，忽略
+                }
+            } else {
+                // 历史关注对象再次被关注，调用更新方法（保留原有数据）
+                UpdateKeyFocusInfoDTO updateDTO = new UpdateKeyFocusInfoDTO();
+                updateDTO.setStudentNo(studentNo);
+                updateDTO.setDescription(existing.getDescription());
+                updateDTO.setBasicInformation(existing.getBasicInformation());
+                updateDTO.setConsultationIntention(existing.getConsultationIntention());
+                try {
+                    keyFocusRemoteService.updateKeyFocusInfo(updateDTO);
+                } catch (Exception e) {
+                    // 远程调用失败，忽略
+                }
+            }
+        }
+        // 取消重点关注时不删除远程数据，保留历史记录
     }
 
     @Override
@@ -535,7 +590,7 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
 
     private StudentVO convertToVO(Student po, Map<Long, UserInfoDTO> userInfoMap) {
         StudentVO vo = new StudentVO();
-        vo.setUserId(po.getUserId());
+
         vo.setClassId(po.getClassId() != null ? String.valueOf(po.getClassId()) : null);
         vo.setIsKeyFocus(po.getIsKeyFocus());
         vo.setCreateTime(po.getCreateTime());
@@ -631,5 +686,86 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
                 .toList();
 
         return new com.psychological.pmpinformationmanagement.domain.vo.SemesterListVO(semesterVOList, defaultSemesterId);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public StudentVO updateStudent(String studentNo, StudentUpdateRequest request) {
+        UserInfoDTO userInfo = userRemoteService.getUserByAccount(studentNo);
+        if (userInfo == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("学生不存在，学号：" + studentNo);
+        }
+
+        Student student = lambdaQuery()
+                .eq(Student::getUserId, userInfo.getId())
+                .one();
+        if (student == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("学生信息不存在，学号：" + studentNo);
+        }
+
+        // 更新本微服务字段
+        if (request.getClassId() != null) {
+            student.setClassId(request.getClassId());
+        } else if (request.getClassNumber() != null && !request.getClassNumber().isEmpty()) {
+            Class clazz = classMapper.selectOne(
+                    new LambdaQueryWrapper<Class>()
+                            .eq(Class::getClassNumber, request.getClassNumber())
+            );
+            if (clazz == null) {
+                throw new com.psychological.common.core.exception.BadRequestException("班级不存在，编号：" + request.getClassNumber());
+            }
+            student.setClassId(clazz.getId());
+        }
+
+        if (request.getSemesterId() != null) {
+            student.setSemesterId(request.getSemesterId());
+        }
+
+        updateById(student);
+
+        // 更新user表字段（姓名、手机号、性别）
+        boolean needUpdateUser = false;
+        com.psychological.common.api.dto.UserUpdateDTO userUpdateDTO = new com.psychological.common.api.dto.UserUpdateDTO();
+        userUpdateDTO.setId(userInfo.getId());
+        userUpdateDTO.setAccount(studentNo);
+
+        if (request.getStudentName() != null && !request.getStudentName().isEmpty()) {
+            userUpdateDTO.setRealName(request.getStudentName());
+            needUpdateUser = true;
+        }
+        if (request.getPhoneNumber() != null) {
+            userUpdateDTO.setPhoneNumber(request.getPhoneNumber());
+            needUpdateUser = true;
+        }
+        if (request.getGender() != null) {
+            userUpdateDTO.setGender(request.getGender() == 1
+                    ? com.psychological.common.web.enums.GenderEnum.MALE
+                    : com.psychological.common.web.enums.GenderEnum.FEMALE);
+            needUpdateUser = true;
+        }
+
+        if (needUpdateUser) {
+            userRemoteService.updateUsers(List.of(userUpdateDTO), RoleEnum.STUDENT);
+        }
+
+        return convertToVO(student);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteStudent(String studentNo) {
+        UserInfoDTO userInfo = userRemoteService.getUserByAccount(studentNo);
+        if (userInfo == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("学生不存在，学号：" + studentNo);
+        }
+
+        Student student = lambdaQuery()
+                .eq(Student::getUserId, userInfo.getId())
+                .one();
+        if (student == null) {
+            throw new com.psychological.common.core.exception.BadRequestException("学生信息不存在，学号：" + studentNo);
+        }
+
+        removeById(student.getId());
     }
 }

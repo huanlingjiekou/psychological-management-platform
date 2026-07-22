@@ -1,14 +1,23 @@
 package com.psychological.pmpmessageinbottles.controller;
 
+import cn.hutool.http.server.HttpServerRequest;
 import com.psychological.common.web.util.UserContext;
 import com.psychological.pmpmessageinbottles.domain.po.BottleMessage;
 import com.psychological.pmpmessageinbottles.domain.po.CommitteeMemberConfig;
 import com.psychological.pmpmessageinbottles.service.ICommitteeMemberConfigService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Enumeration;
+import java.util.List;
+
+import static com.psychological.common.api.config.FeignRequestInterceptor.FEIGN_REQUEST_HEADER;
+
+@Slf4j
 @Tag(name = "心理委员配置管理")
 @RestController
 @RequestMapping("/committee-member-config")
@@ -20,12 +29,13 @@ public class CommitteeMemberConfigController {
     @Operation(summary = "通过学号添加心理委员配置")
     @PostMapping("/add/{studentNo}")
     public CommitteeMemberConfig addCommitteeMemberByStudentNo(@PathVariable String studentNo) {
-        return committeeMemberConfigService.addCommitteeMemberByStudentNo(studentNo);
+        return  committeeMemberConfigService.addCommitteeMemberByStudentNo(studentNo);
     }
 
     @Operation(summary = "取消心理委员职位")
     @PostMapping("/remove/{studentNo}")
     public CommitteeMemberConfig removeCommitteeMemberByStudentNo(@PathVariable String studentNo) {
+
         return committeeMemberConfigService.removeCommitteeMemberByStudentNo(studentNo);
     }
 

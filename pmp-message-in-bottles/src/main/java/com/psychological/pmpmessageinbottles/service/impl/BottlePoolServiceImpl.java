@@ -88,8 +88,8 @@ public class BottlePoolServiceImpl implements IBottlePoolService {
         }
 
         // 3. 加锁
-        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + bottleId;
-        redisTemplate.opsForValue().set(lockKey, String.valueOf(userId), RedisKeyConstants.TIMEOUT_MINUTES, TimeUnit.MINUTES);
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
+        redisTemplate.opsForValue().set(lockKey, String.valueOf(bottleId), RedisKeyConstants.TIMEOUT_MINUTES, TimeUnit.MINUTES);
         log.info("用户{}抽取漂流瓶{}，锁定{}分钟", userId, bottleId, RedisKeyConstants.TIMEOUT_MINUTES);
 
         // 4. 发送延时超时消息
@@ -102,24 +102,20 @@ public class BottlePoolServiceImpl implements IBottlePoolService {
 
     @Override
     public BottleMessageVO getCurrentDrawnBottle(Long userId) {
-        Set<String> keys = redisTemplate.keys(RedisKeyConstants.BOTTLE_LOCK_PREFIX + "*");
-        if (keys == null || keys.isEmpty()) {
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
+        String bottleIdStr = redisTemplate.opsForValue().get(lockKey);
+        
+        if (bottleIdStr == null) {
             return null;
         }
 
-        for (String key : keys) {
-            String value = redisTemplate.opsForValue().get(key);
-            if (value != null && value.equals(String.valueOf(userId))) {
-                String bottleIdStr = key.substring(RedisKeyConstants.BOTTLE_LOCK_PREFIX.length());
-                try {
-                    Long bottleId = Long.parseLong(bottleIdStr);
-                    return buildVO(bottleId);
-                } catch (NumberFormatException e) {
-                    log.warn("解析锁Key失败: {}", key);
-                }
-            }
+        try {
+            Long bottleId = Long.parseLong(bottleIdStr);
+            return buildVO(bottleId);
+        } catch (NumberFormatException e) {
+            log.warn("解析漂流瓶ID失败: {}", bottleIdStr);
+            return null;
         }
-        return null;
     }
 
     private BottleMessageVO buildVO(Long bottleId) {
@@ -136,10 +132,10 @@ public class BottlePoolServiceImpl implements IBottlePoolService {
 
     @Override
     public boolean checkAndReturnBottle(String bottleId, String userId) {
-        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + bottleId;
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
         String lockValue = redisTemplate.opsForValue().get(lockKey);
 
-        if (lockValue != null && lockValue.equals(userId)) {
+        if (lockValue != null && lockValue.equals(bottleId)) {
             log.info("漂流瓶{}已被用户{}处理", bottleId, userId);
             return true;
         }
@@ -158,11 +154,11 @@ public class BottlePoolServiceImpl implements IBottlePoolService {
 
     @Override
     public void completeAnswer(Long bottleId, Long userId) {
-        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + bottleId;
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
         String lockValue = redisTemplate.opsForValue().get(lockKey);
-        String userIdStr = String.valueOf(userId);
+        String bottleIdStr = String.valueOf(bottleId);
 
-        if (lockValue != null && lockValue.equals(userIdStr)) {
+        if (lockValue != null && lockValue.equals(bottleIdStr)) {
             redisTemplate.delete(lockKey);
             log.info("用户{}完成回答，漂流瓶{}解锁", userId, bottleId);
         }

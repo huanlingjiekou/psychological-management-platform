@@ -44,4 +44,26 @@
         WHERE qp.id = #{id}
     </select>
 
+    <select id="selectPageByClassId" resultType="com.psychological.pmpquestionnaire.domain.dto.QuePlanWithTemplateDTO">
+        SELECT
+            qp.id,
+            qp.que_templete_id AS queTempleteId,
+            qt.questionnaire_number AS questionnaireNumber,
+            qt.que_template_name AS queTemplateName,
+            qp.plan_name AS planName,
+            qp.project_description AS projectDescription,
+            qp.start_time AS startTime,
+            qp.end_time AS endTime,
+            qp.que_status AS queStatus,
+            qp.create_time AS createTime
+        FROM que_plan qp
+        LEFT JOIN que_templete qt ON qp.que_templete_id = qt.id
+        INNER JOIN que_class_relation qcr ON qp.id = qcr.que_plan_id
+        WHERE qcr.class_id = #{classId}
+        <if test="templateName != null and templateName != ''">
+            AND qt.que_template_name LIKE CONCAT('%', #{templateName}, '%')
+        </if>
+        ORDER BY qp.create_time DESC
+    </select>
+
 </mapper>

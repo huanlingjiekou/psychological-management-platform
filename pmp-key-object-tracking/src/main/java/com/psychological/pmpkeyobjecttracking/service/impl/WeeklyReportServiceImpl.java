@@ -4,7 +4,6 @@ import com.psychological.common.api.dto.CurrentSemesterWeekDTO;
 import com.psychological.common.api.feign.SemesterRemoteService;
 import com.psychological.common.core.exception.BadRequestException;
 import com.psychological.pmpkeyobjecttracking.domain.po.WeeklyReport;
-import com.psychological.pmpkeyobjecttracking.domain.req.AddWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.req.UpdateWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.vo.WeeklyReportVO;
 import com.psychological.pmpkeyobjecttracking.mapper.WeeklyReportMapper;
@@ -32,35 +31,6 @@ import java.util.stream.Collectors;
 public class WeeklyReportServiceImpl extends ServiceImpl<WeeklyReportMapper, WeeklyReport> implements IWeeklyReportService {
 
     private final SemesterRemoteService semesterRemoteService;
-
-    @Override
-    public Long addWeeklyReport(AddWeeklyReportRequest request) {
-        // 获取当前日期所在学期周次信息
-        CurrentSemesterWeekDTO currentWeekInfo = semesterRemoteService.getCurrentSemesterWeek(LocalDate.now());
-
-        if (currentWeekInfo == null || currentWeekInfo.getWeekId() == null) {
-            throw new RuntimeException("无法获取当前学期周次信息");
-        }
-
-        // 创建周报表对象
-        WeeklyReport weeklyReport = new WeeklyReport();
-        weeklyReport.setSemesterWeeksId(currentWeekInfo.getWeekId());
-        weeklyReport.setNextStep(request.getNextStep());
-        weeklyReport.setWeekScore(request.getWeekScore());
-        weeklyReport.setSleepDiet(request.getSleepDiet());
-        weeklyReport.setLearningState(request.getLearningState());
-        weeklyReport.setOverviewOfRecent(request.getOverviewOfRecent());
-        weeklyReport.setInterpersonalRelationships(request.getInterpersonalRelationships());
-        weeklyReport.setCrisisSituation(request.getCrisisSituation());
-        weeklyReport.setImportantEvents(request.getImportantEvents());
-        weeklyReport.setSeekingHelp(request.getSeekingHelp());
-        weeklyReport.setAddInfoId(request.getAddInfoId());
-
-        // 保存到数据库
-        save(weeklyReport);
-
-        return weeklyReport.getId();
-    }
 
     @Override
     public void updateWeeklyReport(UpdateWeeklyReportRequest request) {

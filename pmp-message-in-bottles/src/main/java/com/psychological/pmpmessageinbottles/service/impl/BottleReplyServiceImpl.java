@@ -1,12 +1,10 @@
 package com.psychological.pmpmessageinbottles.service.impl;
 
-import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.psychological.common.web.enums.RoleEnum;
 import com.psychological.pmpmessageinbottles.domain.po.BottleMessage;
 import com.psychological.pmpmessageinbottles.domain.po.BottleReply;
 import com.psychological.pmpmessageinbottles.domain.po.CommitteeMemberConfig;
-import com.psychological.pmpmessageinbottles.domain.req.BottleFollowUpRequest;
 import com.psychological.pmpmessageinbottles.domain.req.BottleReplyRequest;
 import com.psychological.pmpmessageinbottles.enums.BottleStatusEnum;
 import com.psychological.pmpmessageinbottles.enums.RespondentRoleEnum;
@@ -37,14 +35,14 @@ public class BottleReplyServiceImpl extends ServiceImpl<BottleReplyMapper, Bottl
     @Override
     public BottleReply submitReply(BottleReplyRequest request, Long userId, Long roleId) {
         Long bottleId = request.getBottleId();
-        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + bottleId;
+        String lockKey = RedisKeyConstants.BOTTLE_LOCK_PREFIX + userId;
         String lockValue = redisTemplate.opsForValue().get(lockKey);
 
         if (lockValue == null) {
             throw new RuntimeException("漂流瓶已超时或已被其他人获取，请重新抽取");
         }
 
-        if (!lockValue.equals(String.valueOf(userId))) {
+        if (!lockValue.equals(String.valueOf(bottleId))) {
             throw new RuntimeException("该漂流瓶不属于当前用户，无法回答");
         }
 
@@ -58,7 +56,6 @@ public class BottleReplyServiceImpl extends ServiceImpl<BottleReplyMapper, Bottl
         reply.setRespondentId(userId);
         reply.setRespondentRole(respondentRole);
         reply.setReplyContent(request.getReplyContent());
-        reply.setIsFollowUp(0);
 
         LocalDateTime now = LocalDateTime.now();
         reply.setCreateTime(now);
@@ -119,68 +116,6 @@ public class BottleReplyServiceImpl extends ServiceImpl<BottleReplyMapper, Bottl
         }
 
         return null;
-    }
-
-    @Override
-    public BottleReply studentFollowUp(BottleFollowUpRequest request, Long userId) {
-        Long bottleId = request.getBottleId();
-
-        BottleMessage bottle = bottleMessageMapper.selectById(bottleId);
-        if (bottle == null) {
-            throw new RuntimeException("漂流瓶不存在");
-        }
-
-        if (!bottle.getSenderUserId().equals(userId)) {
-            throw new RuntimeException("无权限对该漂流瓶进行追问");
-        }
-
-        BottleReply reply = new BottleReply();
-        reply.setBottleId(bottleId);
-        reply.setRespondentId(userId);
-        reply.setRespondentRole(RespondentRoleEnum.STUDENT);
-        reply.setReplyContent(request.getReplyContent());
-        reply.setIsFollowUp(1);
-
-        LocalDateTime now = LocalDateTime.now();
-        reply.setCreateTime(now);
-        reply.setUpdateTime(now);
-
-        this.save(reply);
-        log.info("用户{}对漂流瓶{}进行追问, 角色=学生", userId, bottleId);
-
-        return reply;
-    }
-
-    @Override
-    public BottleReply committeeMemberFollowUp(BottleFollowUpRequest request, Long userId) {
-        Long bottleId = request.getBottleId();
-
-        BottleReply existingReply = this.getOne(
-                new LambdaQueryWrapper<BottleReply>()
-                        .eq(BottleReply::getBottleId, bottleId)
-                        .eq(BottleReply::getRespondentId, userId),
-                false
-        );
-
-        if (existingReply == null) {
-            throw new RuntimeException("无权限对该漂流瓶进行追问");
-        }
-
-        BottleReply reply = new BottleReply();
-        reply.setBottleId(bottleId);
-        reply.setRespondentId(userId);
-        reply.setRespondentRole(RespondentRoleEnum.COMMITTEE_MEMBER);
-        reply.setReplyContent(request.getReplyContent());
-        reply.setIsFollowUp(1);
-
-        LocalDateTime now = LocalDateTime.now();
-        reply.setCreateTime(now);
-        reply.setUpdateTime(now);
-
-        this.save(reply);
-        log.info("心理委员{}对漂流瓶{}进行追问", userId, bottleId);
-
-        return reply;
     }
 }
 

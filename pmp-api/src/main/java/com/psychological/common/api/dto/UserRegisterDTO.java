@@ -22,9 +22,6 @@ public class UserRegisterDTO {
     @EnumValid(enumeration = {0, 1}, message = "性别只能是0(女)或1(男)")
     private GenderEnum gender;
 
-    @Schema(description = "辅导员编号 (仅注册辅导员时需要)")
-    private String employeeId;
-
     @Schema(description = "手机号")
     private String phoneNumber;
 }

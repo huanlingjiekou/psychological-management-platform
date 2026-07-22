@@ -1,7 +1,6 @@
 package com.psychological.pmpkeyobjecttracking.service;
 
 import com.psychological.pmpkeyobjecttracking.domain.po.WeeklyReport;
-import com.psychological.pmpkeyobjecttracking.domain.req.AddWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.req.UpdateWeeklyReportRequest;
 import com.psychological.pmpkeyobjecttracking.domain.vo.WeeklyReportVO;
 import com.baomidou.mybatisplus.extension.service.IService;
@@ -17,13 +16,6 @@ import java.util.List;
  * @since 2026-06-22
  */
 public interface IWeeklyReportService extends IService<WeeklyReport> {
-
-    /**
-     * 添加周报表
-     * @param request 周报表请求
-     * @return 周报表ID
-     */
-    Long addWeeklyReport(AddWeeklyReportRequest request);
 
     /**
      * 更新周报表（只允许修改指定字段）
