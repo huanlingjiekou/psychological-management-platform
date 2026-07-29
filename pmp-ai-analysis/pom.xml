@@ -16,15 +16,16 @@
     <description>AI分析模块 - 基于Spring AI进行智能分析</description>
 
     <dependencies>
-
-
-
         <dependency>
             <groupId>com.psychological</groupId>
             <artifactId>pmp-ai-starter</artifactId>
             <version>1.0.0</version>
         </dependency>
-
+        <dependency>
+            <groupId>com.psychological</groupId>
+            <artifactId>pmp-common-elasticsearch</artifactId>
+            <version>1.0.0</version>
+        </dependency>
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
@@ -37,21 +38,14 @@
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-openfeign</artifactId>
         </dependency>
-
-
-
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
             <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
         </dependency>
-
-
-
         <dependency>
             <groupId>org.apache.skywalking</groupId>
             <artifactId>apm-toolkit-logback-1.x</artifactId>
         </dependency>
-
     </dependencies>
 
     <build>
