@@ -4,8 +4,9 @@ spring:
   config:
     import:
       - nacos:log-shared.yaml?group=DEFAULT_GROUP&refreshEnabled=true
-      - nacos:${spring.application.name}.yaml?group=DEFAULT_GROUP&refreshEnabled=true
       - nacos:datasource-shared.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - nacos:knife4j-shared.yaml?group=DEFAULT_GROUP&refreshEnabled=true
+      - nacos:${spring.application.name}.yaml?group=DEFAULT_GROUP&refreshEnabled=true
   cloud:
     nacos:
       server-addr: ${NACOS_SERVER_ADDR:localhost:8848}

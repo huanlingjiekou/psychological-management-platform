@@ -23,6 +23,18 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
      */
     private static final String FEIGN_REQUEST_HEADER = "X-Feign-Request";
 
+    /**
+     * Knife4j/Swagger 相关路径前缀
+     */
+    private static final String[] SWAGGER_PATHS = {
+            "/v3/api-docs",
+            "/swagger-ui",
+            "/swagger-resources",
+            "/webjars",
+            "/api-docs",
+            "/knife4j"
+    };
+
     @Override
     public boolean supports(MethodParameter returnType, Class converterType) {
         return true;
@@ -36,6 +48,14 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
         List<String> feignHeader = request.getHeaders().get(FEIGN_REQUEST_HEADER);
         if (feignHeader != null && !feignHeader.isEmpty() && "true".equals(feignHeader.get(0))) {
             return body;
+        }
+
+        // 如果是 Swagger/Knife4j 相关请求，直接返回，不做封装
+        String path = request.getURI().getPath();
+        for (String swaggerPath : SWAGGER_PATHS) {
+            if (path.startsWith(swaggerPath)) {
+                return body;
+            }
         }
 
         if (body instanceof ResponseEntity) {
