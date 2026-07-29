@@ -1,0 +1,21 @@
+server:
+  port: 9306
+
+# 请将以下占位符替换为实际配置
+DATABASE_HOST: <你的数据库服务器地址>
+DATABASE_PORT: 3306
+DATABASE_NAME: psychological_management_platform
+DATABASE_USERNAME: <你的数据库用户名>
+DATABASE_PASSWORD: <你的数据库密码>
+REDIS_HOST: <你的Redis服务器地址>
+REDIS_PORT: 6379
+REDIS_PASSWORD: <你的Redis密码>
+REDIS_DATABASE: 0
+RABBITMQ_HOST: <你的RabbitMQ地址>
+RABBITMQ_PORT: 5672
+RABBITMQ_USERNAME: <你的RabbitMQ用户名>
+RABBITMQ_PASSWORD: <你的RabbitMQ密码>
+ELASTICSEARCH_HOST: <你的Elasticsearch地址>
+ELASTICSEARCH_PORT: 9200
+ELASTICSEARCH_USERNAME: <你的ES用户名>
+ELASTICSEARCH_PASSWORD: <你的ES密码>

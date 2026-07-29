@@ -1,0 +1,66 @@
+# ============================================
+# Knife4j / SpringDoc 公共配置
+# 适用场景：所有需要 API 文档的服务
+# 使用方式：spring.config.import: classpath:knife4j-shared.yaml
+# ============================================
+
+springdoc:
+  # API 文档路径
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  # Swagger UI 路径
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    # UI 配置
+    groups-order: DESC
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+    # 默认展开所有标签
+    default-models-expand-depth: 1
+    default-model-expand-depth: 1
+  # 自动扫描的包路径（子服务需要覆盖）
+  packages-to-scan:
+    - com.psychological
+  # 显示启动日志
+  show-actuator: true
+  # 分组配置
+  group-configs:
+    - group: 默认接口
+      packages-to-scan:
+        - com.psychological
+  # 缓存禁用（开发环境）
+  cache:
+    disabled: true
+
+# Knife4j 增强配置
+knife4j:
+  enable: true
+  # 生产环境屏蔽（false = 开发环境可访问）
+  production: false
+  # 基础文档
+  documents:
+    - group: 默认接口
+      name: 接口文档
+      locations: classpath:markdown/
+  # UI 设置
+  setting:
+    language: zh-CN
+    enable-swagger-models: true
+    enable-document-manage: true
+    enable-version: true
+    enable-request-cache: true
+    enable-filter-multiple-apis: true
+    enable-request-params-cache: true
+    enable-response-params-cache: true
+    enable-debug: true
+    enable-open-api: true
+    enable-home: true
+    enable-after-script: true
+    enable-dynamic-parameter: true
+    enable-reload-cache: false
+    enable-footer: false
+    enable-footer-custom: false
+    footer-custom-content: ''

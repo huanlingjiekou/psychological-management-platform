@@ -1,0 +1,31 @@
+# 网关 Sa-Token 共享配置
+# 单 Token + Redis Session 模式，Token 通过 HttpOnly Cookie 传输
+
+sa-token:
+  token-name: satoken
+  timeout: 7200
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: true
+  is-read-cookie: true
+  is-read-header: true
+  cookie:
+    http-only: true
+    secure: false
+    domain:
+    path: /
+    same-site: Lax
+
+security:
+  whitelist:
+    paths:
+      - /auth/login
+      - /auth/register
+      - /auth/captcha
+      - /actuator/**
+      - /v3/api-docs/**
+      - /swagger-ui/**
+  blacklist:
+    paths:
+      - /api/admin/**

@@ -1,0 +1,25 @@
+# Sa-Token 共享配置
+# 单 Token + Redis Session 模式，Token 通过 HttpOnly Cookie 传输
+
+sa-token:
+  token-name: satoken
+  timeout: 7200
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: true
+  is-read-cookie: true
+  is-read-header: false
+  cookie:
+    http-only: true
+    secure: false
+    domain:
+    path: /
+    same-site: Lax
+
+spring:
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    database: ${REDIS_DATABASE:0}

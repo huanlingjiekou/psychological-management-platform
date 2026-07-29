@@ -1,0 +1,41 @@
+# Gateway服务配置
+server:
+  port: 8080
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: pmp-auth
+          uri: lb://pmp-auth
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=2
+        - id: pmp-information-management
+          uri: lb://pmp-information-management
+          predicates:
+            - Path=/api/information/**
+          filters:
+            - StripPrefix=2
+        - id: pmp-key-object-tracking
+          uri: lb://pmp-key-object-tracking
+          predicates:
+            - Path=/api/key-object/**
+          filters:
+            - StripPrefix=2
+        - id: pmp-questionnaire
+          uri: lb://pmp-questionnaire
+          predicates:
+            - Path=/api/questionnaire/**
+          filters:
+            - StripPrefix=2
+
+# 请将以下占位符替换为实际的Redis配置
+REDIS_HOST: <你的Redis服务器地址>
+REDIS_PORT: 6379
+REDIS_PASSWORD: <你的Redis密码>
+REDIS_DATABASE: 0

@@ -1,0 +1,27 @@
+# ============================================
+# 运行指令: docker compose up -d
+# ============================================
+
+version: '3.8'
+
+services:
+  pmp-questionnaire:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: <你的镜像仓库地址>/pmp-questionnaire:2.0
+    container_name: pmp-questionnaire
+    environment:
+      # 请将 <你的Nacos服务器IP地址> 替换为实际的Nacos服务器地址
+      - NACOS_SERVER_ADDR=<你的Nacos服务器地址>:8848
+      - NACOS_NAMESPACE=pmp-dev-docker
+      # 请将 <你的Nacos用户名> 和 <你的Nacos密码> 替换为实际的认证信息
+      - NACOS_USERNAME=<你的Nacos用户名>
+      - NACOS_PASSWORD=<你的Nacos密码>
+    networks:
+      - pmp-network
+
+networks:
+  pmp-network:
+    external: true
+    name: pmp-network
